@@ -1,7 +1,7 @@
 {
 /* ======================= Einstellungen ======================= */
 const PAYPAL_ME = "";                 // z. B. "opsystems" für paypal.me/opsystems
-const MAIL = "pcbuild.yves@gmail.com";
+const MAIL = "opsystems.pc@gmail.com";
 const INSTAGRAM = "https://www.instagram.com/op_systems_/";
 const FREE_FROM = 25, SHIP = 3.99;     // Zubehör: ab 25 € kostenlos, sonst 3,99 €
 const SHIP_PC = 14.90;                   // Versand pro PC

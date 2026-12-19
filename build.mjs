@@ -1,0 +1,335 @@
+// OP Systems – erzeugt alle Seiten aus data.js.  Aufruf: node build.mjs
+import fs from "fs"; import vm from "vm"; import crypto from "crypto"; import path from "path";
+
+const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync("data.js", "utf8"), ctx);
+const OP = ctx.window.OP;
+const SITE = OP.site;
+const hash = f => crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex").slice(0, 8);
+const V = { css: hash("shop.css"), js: hash("shop.js"), data: hash("data.js") };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = n => n.toFixed(2).replace(".", ",") + "&nbsp;€";
+const eur0 = n => n.toLocaleString("de-DE") + "&nbsp;€";
+const write = (p, html) => { const f = p.endsWith("/") ? p + "index.html" : p; fs.mkdirSync(path.dirname("." + f), { recursive: true }); fs.writeFileSync("." + f, html); };
+const exists = n => fs.existsSync(`img/${n}.jpg`);
+const img = (n, alt, sizes = "(max-width: 700px) 100vw, 600px", lazy = true, cls = "") =>
+  `<img${cls ? ` class="${cls}"` : ""} src="/img/${n}.jpg" srcset="/img/${n}-600.jpg 600w, /img/${n}.jpg 1200w" sizes="${sizes}" width="1200" height="1200" alt="${esc(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ""}>`;
+const TOWER = `<svg class="tower" viewBox="0 0 120 160" fill="none" aria-hidden="true"><rect x="10" y="6" width="100" height="148" rx="10" stroke="#f5f5f7" stroke-opacity=".75" stroke-width="3"/><rect x="22" y="18" width="52" height="124" rx="5" fill="#fff" fill-opacity=".04" stroke="#f5f5f7" stroke-opacity=".22" stroke-width="2"/>${[40,80,120].map(y=>`<circle cx="92" cy="${y}" r="11" stroke="currentColor" stroke-width="3"/><circle cx="92" cy="${y}" r="3" fill="currentColor"/>`).join("")}<rect x="30" y="70" width="36" height="12" rx="3" fill="currentColor" fill-opacity=".8"/></svg>`;
+const pcVis = (p, sizes, lazy = true) => p.imgs.length ? img(p.imgs[0], p.name + " Gaming-PC", sizes, lazy) : `<div class="glow"></div>${TOWER}<span class="ph">Foto folgt</span>`;
+const order = { da: 0, bald: 1, weg: 2 };
+const PCS = OP.pcs.slice().sort((a, b) => order[a.status] - order[b.status]);
+const pcUrl = p => `/gaming-pcs/${p.slug}/`, itemUrl = p => `/zubehoer/${p.slug}/`;
+const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
+
+/* ---------- Bausteine ---------- */
+function head({ title, desc, url, image = "/img/og.jpg", type = "website", extra = "", noindex = false }) {
+  return `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${url}">`}
+<meta property="og:type" content="${type}">
+<meta property="og:site_name" content="OP Systems">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${SITE}${url}">
+<meta property="og:image" content="${SITE}${image}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/shop.css?v=${V.css}">
+${extra}
+</head>
+<body>
+`;
+}
+const CART = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>`;
+function nav(cur) {
+  const a = (h, t, k) => `<a class="nl" href="${h}"${k === cur ? ' aria-current="page"' : ""}>${t}</a>`;
+  return `<nav class="top"><div class="wrap">
+  <a class="logo" href="/">OP Systems</a>
+  ${a("/gaming-pcs/", "Gaming-PCs", "pcs")}
+  ${a("/zubehoer/", "Zubehör", "acc")}
+  ${a("/#faq", "Fragen", "faq")}
+  <button class="cartbtn" id="openCart" aria-label="Warenkorb öffnen">${CART}<b id="cartCount" data-n="0">0</b></button>
+</div></nav>
+`;
+}
+const FOOT = `<footer class="site"><div class="wrap">
+  <div><b>OP Systems</b><p>Gaming-PCs und Setup-Zubehör aus Delitzsch bei Leipzig.</p><p><a href="/gaming-pcs/">Gaming-PCs</a><br><a href="/zubehoer/">Zubehör</a></p></div>
+  <div><b>Kontakt</b><p><a href="mailto:${OP.mail}">${OP.mail}</a></p><p><a href="${OP.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="${OP.tiktok}" target="_blank" rel="noopener">TikTok</a></p><p>Kleinunternehmer nach § 19 UStG, daher ohne ausgewiesene Umsatzsteuer.</p></div>
+  <div><b>Rechtliches</b><p><a href="/rechtliches/#impressum">Impressum</a></p><p><a href="/rechtliches/#widerruf">Widerrufsbelehrung</a></p><p><a href="/rechtliches/#datenschutz">Datenschutzerklärung</a></p><p><a href="/rechtliches/#agb">AGB</a></p></div>
+  <p class="legal">© ${new Date().getFullYear()} OP Systems, Inhaber Yves Gebert, Am Rödgener Anger 11, 04509 Delitzsch. Controller und AirPods auf den Fotos gehören nicht zum Lieferumfang.</p>
+</div></footer>
+<div class="ov" id="ov"></div>
+<aside class="dr" id="dr" aria-label="Warenkorb">
+  <header><h2 id="drTitle">Warenkorb</h2><button class="x" id="closeCart" aria-label="Warenkorb schließen">×</button></header>
+  <div class="body" id="drBody"></div>
+  <div class="foot" id="drFoot"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="/data.js?v=${V.data}"></script>
+<script src="/shop.js?v=${V.js}"></script>
+</body>
+</html>
+`;
+const ORG = { "@context": "https://schema.org", "@type": "Organization", name: "OP Systems", url: SITE + "/", logo: SITE + "/icon-512.png", email: OP.mail,
+  founder: "Yves Gebert", address: { "@type": "PostalAddress", streetAddress: "Am Rödgener Anger 11", postalCode: "04509", addressLocality: "Delitzsch", addressCountry: "DE" },
+  sameAs: [OP.instagram, OP.tiktok] };
+const crumbs = list => ld({ "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: list.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + u })) });
+const shipping = (rate) => ({ "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: rate, currency: "EUR" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "DE" },
+  deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" } } });
+const returns = { "@type": "MerchantReturnPolicy", applicableCountry: "DE", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility" };
+
+const pcCard = p => `<article class="pc${p.status === "weg" ? " sold" : ""}" data-tier="${esc(p.tier)}" style="--g:${p.glow}">
+  <a class="vis" href="${pcUrl(p)}" tabindex="-1" aria-hidden="true">
+    <span class="tags"><span>${esc(p.tier)}</span><span>${esc(p.cond)}</span>${p.status === "bald" ? "<span>Im Bau</span>" : ""}${p.status === "weg" ? "<span>Verkauft</span>" : ""}</span>
+    ${pcVis(p, "(max-width: 620px) 100vw, 380px")}</a>
+  <div class="b"><h3><a href="${pcUrl(p)}">${esc(p.name)}</a></h3>
+    <ul class="spec"><li>${esc(p.cpu)}</li><li>${esc(p.gpu)}</li><li>${esc(p.ram)}, ${esc(p.ssd)}</li></ul>
+    <div class="f"><div class="price">${p.status === "da" ? eur0(p.price) + `<small>+ ${eur(OP.shipPC)} Versand oder Abholung</small>` : (p.status === "bald" ? "Bald da<small>Preis folgt</small>" : "Verkauft")}</div>
+      <a class="btn small${p.status === "da" ? "" : " quiet"}" href="${pcUrl(p)}">Ansehen</a></div>
+  </div></article>`;
+const dots = `<div class="dots-c" aria-label="In ${OP.colors.length} Farben">${OP.colors.map(c => `<i style="background:${c.c}" title="${c.n}"></i>`).join("")}</div>`;
+const itemCard = p => `<article class="item">
+  <a class="pics" href="${itemUrl(p)}" tabindex="-1" aria-hidden="true">${img(p.imgs[0], p.seo, "(max-width: 700px) 50vw, 360px")}${p.imgs[1] ? img(p.imgs[1], "", "(max-width: 700px) 50vw, 360px", true, "alt") : ""}<span class="more">${p.imgs.length} Fotos</span></a>
+  <h3><a href="${itemUrl(p)}">${esc(p.name)}</a></h3><p>${esc(p.d)}</p>
+  ${dots}
+  <div class="f"><span class="pr">${eur(p.price)}</span><a class="btn small" href="${itemUrl(p)}">Farbe wählen</a></div></article>`;
+
+const ICON = {
+  test: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>' };
+const TRUST = `<section class="sec paper trust" aria-label="Darauf kannst du dich verlassen"><div class="wrap">
+  <div>${ICON.test}<b>Getestet vor Versand</b><p>Jeder PC wird fertig aufgebaut und getestet, bevor er verpackt wird.</p></div>
+  <div>${ICON.doc}<b>Mit Rechnung</b><p>Angemeldetes Gewerbe, Rechnung mit meinem Namen und gesetzliche Gewährleistung.</p></div>
+  <div>${ICON.box}<b>Versand oder Abholung</b><p>PCs für ${eur(OP.shipPC)}, Zubehör ab ${OP.freeFrom}&nbsp;€ kostenlos. Abholung in Delitzsch.</p></div>
+  <div>${ICON.back}<b>14 Tage Widerruf</b><p>Passt etwas nicht, kannst du innerhalb von 14 Tagen zurückgeben.</p></div>
+</div></section>
+`;
+const faq = (title, qs) => `<section class="sec faq" id="faq"><div class="wrap">
+  <h2 class="h2">${title}</h2>
+  <div class="list">${qs.map(([q, a]) => `
+    <details><summary>${q}</summary><p>${a}</p></details>`).join("")}
+  </div>
+</div></section>
+`;
+const Q = {
+  ship: ["Was kostet der Versand?", `Gaming-PCs verschicke ich sicher verpackt für ${eur(OP.shipPC)} pro PC. Zubehör kostet ${eur(OP.ship)} Versand und ab ${OP.freeFrom}&nbsp;€ nichts. Bestellst du Zubehör zum PC dazu, kommt es kostenlos mit ins Paket. Abholen in Delitzsch kostet nichts.`],
+  pay: ["Wie bestelle und bezahle ich?", "Du legst alles in den Warenkorb, wählst Versand oder Abholung und schickst mir die Bestellung mit einem Klick per E-Mail. Bezahlt wird mit PayPal, also mit Käuferschutz. Sobald die Zahlung da ist, verpacke ich deine Bestellung."],
+  time: ["Wie schnell ist meine Bestellung da?", "Ich verschicke in der Regel innerhalb von 1–3 Werktagen nach Zahlungseingang. Zubehör in einer anderen Farbe als Weiß drucke ich nach deiner Bestellung, das dauert bis zu 2 Werktage länger."],
+  used: ["Sind die PC-Teile neu oder gebraucht?", "Die PCs sind Refurbished: gebaut aus geprüften gebrauchten und teilweise neuen Teilen. Was genau verbaut ist, steht bei jedem PC. Die Gewährleistung für gebrauchte Ware beträgt 12 Monate."],
+  pla: ["Aus welchem Material sind die Kissen?", "Aus PLA, einem stabilen Kunststoff für den 3D-Druck. Feine Schichtlinien können sichtbar sein, das gehört zum Look."],
+  color: ["Welche Farben gibt es?", `Die Kissen gibt es in ${OP.colors.map(c => c.n).join(", ").replace(/, ([^,]*)$/, " und $1")}. Weiß ist auf Lager, die anderen Farben drucke ich nach deiner Bestellung.`],
+  back: ["Kann ich zurückgeben?", "Ja, innerhalb von 14 Tagen ab Erhalt. Die Einzelheiten stehen in der <a href=\"/rechtliches/#widerruf\">Widerrufsbelehrung</a>."],
+  fix: ["Was ist, wenn am PC etwas kaputtgeht?", "Du bekommst eine Rechnung und die gesetzliche Gewährleistung. Schreib mir, dann klären wir das direkt, ohne Hotline."],
+  up: ["Kann ich den PC später aufrüsten?", "Ja. Platz für mehr Arbeitsspeicher und eine stärkere Grafikkarte ist da. Schreib mir, ich berate dich gern."],
+  pick: ["Kann ich den PC abholen?", "Ja, in Delitzsch bei Leipzig, nach Terminabsprache. Die Abholung kostet nichts."]
+};
+
+/* ---------- Startseite ---------- */
+const slides = PCS.filter(p => p.status !== "weg").slice(0, 4);
+write("/", head({ title: "Gaming-PCs kaufen – refurbished & getestet | OP Systems Delitzsch",
+  desc: "Refurbished Gaming-PCs aus Delitzsch bei Leipzig: geprüft, mit Rechnung und Gewährleistung. Versand für 14,90 € oder Abholung. Dazu Controller-Halterungen aus dem 3D-Drucker.",
+  url: "/", extra: ld(ORG) + ld({ "@context": "https://schema.org", "@type": "WebSite", name: "OP Systems", url: SITE + "/" }) })
++ nav("home") + `<main>
+<header class="hero"><div class="wrap">
+  <h1>Dein Gaming-PC.<span>Fertig zum Spielen.</span></h1>
+  <p class="sub">Refurbished Gaming-PCs aus Delitzsch bei Leipzig. Gebaut, getestet und bereit für dein nächstes Match.</p>
+  <div class="ctas"><a class="btn" href="/gaming-pcs/">Gaming-PCs ansehen</a><a href="/zubehoer/">Zubehör fürs Setup</a></div>
+  <ul class="checks"><li>Versand in 1–3 Werktagen</li><li>Mit Rechnung</li><li>14 Tage Widerruf</li></ul>
+  <div class="stage" id="stage" aria-label="Aktuelle Gaming-PCs">
+    ${slides.map((p, i) => `<a class="slide${i ? "" : " on"}" href="${pcUrl(p)}" style="--g:${p.glow}"${i ? ' aria-hidden="true" tabindex="-1"' : ""}>
+      ${p.imgs.length ? img(p.imgs[0], p.name, "(max-width: 1000px) 100vw, 980px", i > 0) : `<div class="glow"></div>${TOWER}<span class="ph">Foto folgt</span>`}
+      <span class="cap"><b>${esc(p.name)}</b><span>${p.status === "da" ? eur0(p.price) : "Bald da"}</span></span></a>`).join("\n    ")}
+  </div>
+</div></header>
+
+<section class="sec" id="pcs"><div class="wrap">
+  <div class="head"><div><h2 class="h2">Gerade verfügbar.</h2><p class="lead">Jeder PC ist ein Einzelstück. Wenn er weg ist, ist er weg.</p></div><a href="/gaming-pcs/">Alle Gaming-PCs ansehen</a></div>
+  <div class="pcgrid">${PCS.slice(0, 3).map(pcCard).join("\n")}</div>
+</div></section>
+
+${TRUST}
+<section class="sec" id="zubehoer"><div class="wrap">
+  <div class="head"><div><h2 class="h2">Zubehör fürs Setup.</h2><p class="lead">Controller-Halterungen und ein AirPods-Ständer im Kissen-Look, 3D-gedruckt in 7 Farben.</p></div><a href="/zubehoer/">Alles Zubehör</a></div>
+  <div class="acc">${OP.items.map(itemCard).join("\n")}</div>
+  <p class="note">Versand ${eur(OP.ship)}, ab ${OP.freeFrom}&nbsp;€ kostenlos. Mit einem PC zusammen bestellt, kommt Zubehör ohne Versandkosten mit.</p>
+</div></section>
+
+<section class="sec paper maker"><div class="wrap"><div>
+  <blockquote>Kein Lager, kein Fließband. Jeder PC geht einmal komplett durch meine Hände.</blockquote>
+  <p>Ich bin Yves und baue die PCs selbst in Delitzsch. Ich prüfe die Teile, verlege die Kabel ordentlich und teste das fertige System, bevor es zu dir geht. Bei Fragen erreichst du mich direkt, ohne Hotline.</p>
+  <div class="ctas"><a class="btn quiet" href="${OP.instagram}" target="_blank" rel="noopener">Neue Builds auf Instagram</a><a href="mailto:${OP.mail}">${OP.mail}</a></div>
+</div></div></section>
+
+${faq("Gut zu wissen.", [Q.ship, Q.pay, Q.time, Q.used, Q.pla])}
+</main>
+` + FOOT);
+
+/* ---------- Gaming-PCs ---------- */
+write("/gaming-pcs/", head({ title: "Refurbished Gaming-PCs kaufen – geprüft & mit Rechnung | OP Systems",
+  desc: "Alle Gaming-PCs von OP Systems: refurbished, in Delitzsch gebaut und getestet. Mit Rechnung und 12 Monaten Gewährleistung. Versand 14,90 € oder Abholung.",
+  url: "/gaming-pcs/", extra: crumbs([["Start", "/"], ["Gaming-PCs", "/gaming-pcs/"]]) })
++ nav("pcs") + `<main>
+<header class="pagehead"><div class="wrap">
+  <h1>Gaming-PCs.</h1>
+  <p class="lead">Refurbished, in Delitzsch gebaut und vor dem Versand getestet. Jeder ein Einzelstück.</p>
+  <ul class="checks"><li>Versand ${eur(OP.shipPC)}</li><li>Abholung kostenlos</li><li>Mit Rechnung</li><li>14 Tage Widerruf</li></ul>
+</div></header>
+
+<section class="sec" id="liste" style="padding-top:clamp(36px,5vw,56px)"><div class="wrap">
+  <div class="seg filter" role="group" aria-label="Nach Klasse filtern"><button aria-pressed="true" data-f="alle">Alle</button><button aria-pressed="false" data-f="Einsteiger">Einsteiger</button><button aria-pressed="false" data-f="Mittelklasse">Mittelklasse</button><button aria-pressed="false" data-f="Pro">Pro</button></div>
+  <div class="pcgrid" id="pcGrid">${PCS.map(pcCard).join("\n")}</div>
+  <p class="lead empty-tier" id="emptyTier" hidden>Gerade ist kein PC in dieser Klasse fertig. Schreib mir an <a href="mailto:${OP.mail}">${OP.mail}</a>, dann baue ich dir einen.</p>
+</div></section>
+
+<section class="sec paper" id="klassen"><div class="wrap">
+  <h2 class="h2">Welcher PC passt zu dir?</h2>
+  <p class="lead">Die meisten spielen in Full HD. Dafür reicht oft schon die Mittelklasse.</p>
+  <div class="tiers">
+    <div class="tier" style="--g:#30d158"><h3>Einsteiger</h3><div class="r">bis etwa 700&nbsp;€</div><p>Für Online-Spiele und schnelle Shooter in Full HD.</p><p class="games">Fortnite, Valorant, CS2, Minecraft</p><button class="btn quiet small" data-f="Einsteiger">Einsteiger-PCs zeigen</button></div>
+    <div class="tier" style="--g:#2997ff"><h3>Mittelklasse</h3><div class="r">etwa 700 bis 900&nbsp;€</div><p>Neue, anspruchsvolle Spiele flüssig in Full HD auf hohen Einstellungen.</p><p class="games">Warzone, GTA V, EA FC, Apex Legends</p><button class="btn quiet small" data-f="Mittelklasse">Mittelklasse-PCs zeigen</button></div>
+    <div class="tier" style="--g:#bf5af2"><h3>Pro</h3><div class="r">ab etwa 900&nbsp;€</div><p>Mehr Reserven für WQHD, hohe Bildraten und Streaming nebenbei.</p><p class="games">Cyberpunk 2077, Battlefield, Streaming</p><button class="btn quiet small" data-f="Pro">Pro-PCs zeigen</button></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2 class="h2">So entsteht jeder PC.</h2>
+  <ol class="steps">
+    <li><b>Teile prüfen</b><p>Jede Komponente wird getestet, bevor sie eingebaut wird.</p></li>
+    <li><b>Aufbauen</b><p>Saubere Kabelführung und guter Luftstrom, damit der PC leise und kühl bleibt.</p></li>
+    <li><b>Einrichten</b><p>Das System wird eingerichtet, damit du direkt loslegen kannst.</p></li>
+    <li><b>Stresstest</b><p>Erst wenn Temperaturen und Stabilität stimmen, wird verpackt.</p></li>
+  </ol>
+</div></section>
+${TRUST}${faq("Häufige Fragen.", [Q.ship, Q.pay, Q.used, Q.fix, Q.back, Q.pick, Q.up])}
+</main>
+` + FOOT);
+
+/* ---------- PC-Seiten ---------- */
+for (const p of OP.pcs) {
+  const url = pcUrl(p);
+  const others = PCS.filter(x => x.id !== p.id && x.status !== "weg").slice(0, 3);
+  let jl = crumbs([["Start", "/"], ["Gaming-PCs", "/gaming-pcs/"], [p.name, url]]);
+  if (p.imgs.length && p.status !== "bald") jl += ld({ "@context": "https://schema.org", "@type": "Product", name: "Gaming-PC " + p.name, image: p.imgs.map(n => `${SITE}/img/${n}.jpg`),
+    description: `Refurbished Gaming-PC mit ${p.cpu}, ${p.gpu}, ${p.ram} und ${p.ssd}.`, brand: { "@type": "Brand", name: "OP Systems" }, sku: p.id,
+    offers: { "@type": "Offer", url: SITE + url, priceCurrency: "EUR", price: p.price, itemCondition: "https://schema.org/RefurbishedCondition",
+      availability: p.status === "da" ? "https://schema.org/InStock" : "https://schema.org/SoldOut", seller: { "@type": "Organization", name: "OP Systems" },
+      shippingDetails: shipping(OP.shipPC), hasMerchantReturnPolicy: returns } });
+  const spec = [["Prozessor", p.cpu], ["Grafikkarte", p.gpu], ["Arbeitsspeicher", p.ram], ["SSD", p.ssd], ["Mainboard", p.board], ["Netzteil", p.psu], ["Gehäuse", p.caseTxt], ["System", p.sys], ["Extras", p.extras]].filter(r => r[1]);
+  write(url, head({ title: `Gaming-PC ${p.name} – ${p.status === "da" ? p.price + " €" : "bald verfügbar"} | OP Systems`,
+    desc: `Refurbished Gaming-PC: ${p.cpu}, ${p.gpu}, ${p.ram}, ${p.ssd}. Geprüft in Delitzsch, mit Rechnung. ${p.status === "da" ? `Preis ${p.price} €, Versand 14,90 € oder Abholung.` : "Bald verfügbar."}`,
+    url, image: p.imgs.length ? `/img/${p.imgs[0]}.jpg` : "/img/og.jpg", type: "product", extra: jl, noindex: p.status === "weg" })
+  + nav("pcs") + `<main class="pdp"><div class="wrap">
+  <nav class="crumbs" aria-label="Brotkrümel"><a href="/">Start</a><span>›</span><a href="/gaming-pcs/">Gaming-PCs</a><span>›</span><span aria-current="page">${esc(p.name)}</span></nav>
+  <div class="pdp-grid">
+    <div class="gallery" style="--g:${p.glow}">
+      <div class="main${p.imgs.length ? "" : " empty"}" id="gmain">${pcVis(p, "(max-width: 900px) 100vw, 560px", false)}</div>
+      ${p.imgs.length > 1 ? `<div class="thumbs">${p.imgs.map((n, i) => `<button data-g="${n}" aria-label="Foto ${i + 1}" aria-current="${i ? "false" : "true"}"><img src="/img/${n}-600.jpg" alt="" loading="lazy" width="600" height="600"></button>`).join("")}</div>` : ""}
+    </div>
+    <div class="info" data-pc="${p.id}">
+      <p class="kicker">${esc(p.tier)}, ${esc(p.cond)}${p.status === "bald" ? ", im Bau" : p.status === "weg" ? ", verkauft" : ""}</p>
+      <h1>Gaming-PC ${esc(p.name)}</h1>
+      ${p.status === "da" ? `<div class="price big">${eur0(p.price)}</div>
+      <p class="fine nomt">Endpreis, keine Umsatzsteuer nach § 19 UStG · + ${eur(OP.shipPC)} Versand oder kostenlose Abholung in Delitzsch</p>
+      <button class="btn wide" data-addpc="${p.id}" id="mainBuy">In den Warenkorb</button>
+      <ul class="assure"><li>Versand in 1–3 Werktagen, sicher verpackt</li><li>Vor dem Versand getestet</li><li>Mit Rechnung · 12 Monate Gewährleistung (gebrauchte Ware)</li><li>14 Tage Widerrufsrecht</li></ul>`
+      : p.status === "bald" ? `<p class="lead">Dieser PC ist gerade im Bau. Willst du ihn reservieren?</p><a class="btn wide" href="mailto:${OP.mail}?subject=${encodeURIComponent("Reservierung " + p.name)}">Per E-Mail reservieren</a>`
+      : `<p class="lead">Dieser PC ist schon verkauft. Schau dir die <a href="/gaming-pcs/">aktuellen PCs</a> an.</p>`}
+      <h2 class="h3">Ausstattung</h2>
+      <dl class="specs">${spec.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      ${p.fps.length ? `<h2 class="h3">Von mir gemessen, Full HD</h2><div class="fps">${p.fps.map(f => `<div><b>${esc(f.v)} FPS</b>${esc(f.g)}</div>`).join("")}</div>` : ""}
+      <p class="fine">Fragen zu diesem PC? <a href="mailto:${OP.mail}?subject=${encodeURIComponent("Frage zu " + p.name)}">Schreib mir</a>.</p>
+    </div>
+  </div>
+  ${others.length ? `<section class="related"><h2 class="h2s">Weitere Gaming-PCs</h2><div class="pcgrid">${others.map(pcCard).join("")}</div></section>` : ""}
+</div></main>
+${p.status === "da" ? `<div class="buybar" id="buybar"><div><b>${eur0(p.price)}</b><span>+ Versand oder Abholung</span></div><button class="btn" data-addpc="${p.id}">In den Warenkorb</button></div>` : ""}
+` + FOOT);
+}
+
+/* ---------- Zubehör ---------- */
+write("/zubehoer/", head({ title: "Controller-Halterung & AirPods-Ständer im Kissen-Look | OP Systems",
+  desc: "Controller-Halterungen für PS5 und Xbox und ein AirPods-Ständer im Kissen-Look, 3D-gedruckt in Delitzsch. 7 Farben, ab 9,90 €, Versand ab 25 € kostenlos.",
+  url: "/zubehoer/", extra: crumbs([["Start", "/"], ["Zubehör", "/zubehoer/"]]) })
++ nav("acc") + `<main>
+<header class="pagehead"><div class="wrap">
+  <h1>Zubehör fürs Setup.</h1>
+  <p class="lead">Controller-Halterungen und ein AirPods-Ständer im Kissen-Look. Sieht weich aus, ist fester Kunststoff aus meinem 3D-Drucker in Delitzsch.</p>
+  <ul class="checks"><li>7 Farben</li><li>Versand ab ${OP.freeFrom}&nbsp;€ kostenlos</li><li>Weiß sofort lieferbar</li></ul>
+</div></header>
+<section class="sec" style="padding-top:clamp(36px,5vw,56px)"><div class="wrap">
+  <div class="acc">${OP.items.map(itemCard).join("\n")}</div>
+  <p class="note">Versand ${eur(OP.ship)}, ab ${OP.freeFrom}&nbsp;€ kostenlos. Mit einem PC zusammen bestellt, kommt Zubehör ohne Versandkosten mit.</p>
+</div></section>
+${faq("Gut zu wissen.", [Q.color, Q.pla, Q.time, Q.ship, Q.back])}
+</main>
+` + FOOT);
+
+for (const p of OP.items) {
+  const url = itemUrl(p); const others = OP.items.filter(x => x.id !== p.id);
+  const jl = crumbs([["Start", "/"], ["Zubehör", "/zubehoer/"], [p.name, url]]) + ld({ "@context": "https://schema.org", "@type": "Product", name: p.seo, image: p.imgs.map(n => `${SITE}/img/${n}.jpg`),
+    description: p.long.join(" "), brand: { "@type": "Brand", name: "OP Systems" }, sku: p.id, material: "PLA", color: OP.colors.map(c => c.n).join(", "),
+    offers: { "@type": "Offer", url: SITE + url, priceCurrency: "EUR", price: p.price, itemCondition: "https://schema.org/NewCondition", availability: "https://schema.org/InStock",
+      seller: { "@type": "Organization", name: "OP Systems" }, shippingDetails: shipping(OP.ship), hasMerchantReturnPolicy: returns } });
+  write(url, head({ title: `${p.seo} – ${p.price.toFixed(2).replace(".", ",")} € | OP Systems`, desc: p.meta, url, image: `/img/${p.imgs[0]}.jpg`, type: "product", extra: jl })
+  + nav("acc") + `<main class="pdp"><div class="wrap">
+  <nav class="crumbs" aria-label="Brotkrümel"><a href="/">Start</a><span>›</span><a href="/zubehoer/">Zubehör</a><span>›</span><span aria-current="page">${esc(p.name)}</span></nav>
+  <div class="pdp-grid">
+    <div class="gallery">
+      <div class="main" id="gmain">${img(p.imgs[0], p.seo, "(max-width: 900px) 100vw, 560px", false)}</div>
+      <div class="thumbs">${p.imgs.map((n, i) => `<button data-g="${n}" aria-label="Foto ${i + 1}" aria-current="${i ? "false" : "true"}"><img src="/img/${n}-600.jpg" alt="" loading="lazy" width="600" height="600"></button>`).join("")}</div>
+    </div>
+    <div class="info" data-item="${p.id}" data-color="${OP.stockColor}">
+      <p class="kicker">${esc(p.name)}</p>
+      <h1>${esc(p.seo)}</h1>
+      <p class="lead nomt">${esc(p.d)}</p>
+      <div class="price big">${eur(p.price)}</div>
+      <p class="fine nomt">Endpreis, keine Umsatzsteuer nach § 19 UStG · + ${eur(OP.ship)} Versand, ab ${OP.freeFrom}&nbsp;€ kostenlos</p>
+      <div class="pick"><p class="clabel">Farbe: <b data-cname>${OP.stockColor}</b></p>
+        <div class="swatches" role="radiogroup" aria-label="Farbe">${OP.colors.map(c => `<button role="radio" aria-checked="${c.n === OP.stockColor}" aria-label="${c.n}" data-color="${c.n}" style="--c:${c.c}"></button>`).join("")}</div>
+        <p class="fine" data-cnote>${OP.stockColor} ist auf Lager und geht in 1–3 Werktagen raus.</p></div>
+      <button class="btn wide" data-additem="${p.id}" id="mainBuy">In den Warenkorb</button>
+      <ul class="assure"><li>3D-gedruckt in Delitzsch</li><li>Bezahlen mit PayPal-Käuferschutz</li><li>14 Tage Widerrufsrecht</li></ul>
+      <h2 class="h3">Beschreibung</h2>
+      ${p.long.map(t => `<p class="txt">${esc(t)}</p>`).join("")}
+      <ul class="bul">${p.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+    </div>
+  </div>
+  <section class="related"><h2 class="h2s">Passt dazu</h2><div class="acc two">${others.map(itemCard).join("")}</div></section>
+</div></main>
+<div class="buybar" id="buybar"><div><b>${eur(p.price)}</b><span data-cname>${OP.stockColor}</span></div><button class="btn" data-additem="${p.id}">In den Warenkorb</button></div>
+` + FOOT);
+}
+
+/* ---------- Rechtliches ---------- */
+write("/rechtliches/", head({ title: "Impressum, AGB, Widerruf & Datenschutz | OP Systems", desc: "Impressum, Widerrufsbelehrung, Datenschutzerklärung und AGB von OP Systems, Yves Gebert, Delitzsch.", url: "/rechtliches/" })
++ nav("") + `<main class="legaltxt"><div class="wrap">
+<h1>Rechtliches.</h1>
+<p class="lead">Impressum, Widerrufsbelehrung, Datenschutzerklärung und AGB.</p>
+<nav class="toc" aria-label="Inhalt"><a href="#impressum">Impressum</a><a href="#widerruf">Widerruf</a><a href="#datenschutz">Datenschutz</a><a href="#agb">AGB</a></nav>
+${fs.readFileSync("partials/legal.html", "utf8")}
+</div></main>
+` + FOOT);
+
+/* ---------- 404, Weiterleitungen, Sitemap ---------- */
+fs.writeFileSync("404.html", head({ title: "Seite nicht gefunden | OP Systems", desc: "Diese Seite gibt es nicht.", url: "/404.html", noindex: true }) + nav("") +
+  `<main><header class="pagehead"><div class="wrap"><h1>Diese Seite gibt es nicht.</h1><p class="lead">Vielleicht ist der PC schon verkauft. Hier geht es weiter:</p><div class="ctas left"><a class="btn" href="/gaming-pcs/">Gaming-PCs ansehen</a><a href="/zubehoer/">Zubehör</a></div></div></header><div style="height:120px"></div></main>` + FOOT);
+const redirect = to => `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=${to}"><link rel="canonical" href="${SITE}${to}"><meta name="robots" content="noindex"><title>Weiterleitung</title></head><body><a href="${to}">Weiter</a></body></html>`;
+fs.writeFileSync("pcs.html", redirect("/gaming-pcs/"));
+fs.writeFileSync("rechtliches.html", redirect("/rechtliches/"));
+const today = new Date().toISOString().slice(0, 10);
+const urls = ["/", "/gaming-pcs/", "/zubehoer/", ...OP.items.map(itemUrl), ...OP.pcs.filter(p => p.status !== "weg").map(pcUrl), "/rechtliches/"];
+fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+console.log("gebaut:", urls.length, "Seiten im Sitemap");

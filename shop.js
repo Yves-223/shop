@@ -22,12 +22,12 @@ function addItem(id, color) {
   const v = "Farbe " + (color || OP.stockColor);
   const key = id + "|" + v, ex = cart.find(c => c.key === key);
   ex ? ex.q++ : cart.push({ key, id, name: p.name, v, price: p.price, img: p.imgs[0], q: 1 });
-  save(); openCart();
+  step = "cart"; save(); openCart();
 }
 function addPC(id) {
   const p = pc(id); if (!p || p.status !== "da") return;
   if (!cart.some(c => c.id === id)) cart.push({ key: id, id, pc: true, name: "Gaming-PC", v: p.name, price: p.price, img: p.imgs[0] || "", glow: p.glow, q: 1 });
-  save(); openCart();
+  step = "cart"; save(); openCart();
 }
 
 const sub = () => cart.reduce((s, c) => s + c.price * c.q, 0);
@@ -82,6 +82,8 @@ function render() {
   }
 }
 
+let order = null;   // die gerade abgeschickte Bestellung
+
 function place() {
   const g = id => ($(id)?.value || "").trim();
   const f = { name: g("f-name"), mail: g("f-mail"), str: g("f-str"), plz: g("f-plz"), ort: g("f-ort"), msg: g("f-msg") };
@@ -90,7 +92,7 @@ function place() {
   if (!pickup) { if (!f.str) miss.push("Straße"); if (!/^\d{5}$/.test(f.plz)) miss.push("PLZ mit 5 Ziffern"); if (!f.ort) miss.push("Ort"); }
   if (pcCount() && !$("f-gw")?.checked) miss.push("Zustimmung zur Gewährleistung für gebrauchte Ware");
   if (miss.length) { $("coErr").textContent = "Es fehlt noch: " + miss.join(", ") + "."; return; }
-  const d = new Date(), no = `OP-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const d = new Date(), no = `OP-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.floor(10000 + Math.random() * 90000)}`;
   const tot = sub() + ship();
   const txt = `Bestellung ${no}\n\n` + cart.map(c => `${c.q}x ${c.name}: ${c.v}, ${eur(c.price * c.q)}`).join("\n")
     + `\nVersand: ${pickup ? "Abholung in Delitzsch" : shipLabel()}\nGesamt: ${eur(tot)}\n\n`
@@ -98,21 +100,94 @@ function place() {
     + `\nE-Mail: ${f.mail}` + (f.msg ? `\nNachricht: ${f.msg}` : "")
     + (pcCount() ? `\nGewährleistung: Ich stimme zu, dass sie für gebrauchte Ware 12 Monate beträgt.` : "")
     + `\n\nIch habe die AGB und die Widerrufsbelehrung gelesen.`;
+  order = { no, f, tot, txt, ship: ship(), sub: sub(), pickup, items: cart.map(c => ({ ...c })) };
   step = "done";
+  OP.paypalClientId ? showPay() : showMail();
+}
+
+/* Weg 1: direkt mit PayPal bezahlen */
+let sdk;
+function loadPayPal() {
+  if (window.paypal) return Promise.resolve();
+  if (sdk) return sdk;
+  sdk = new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(OP.paypalClientId)}&currency=EUR&intent=capture&commit=true&locale=de_DE&components=buttons`;
+    s.onload = () => window.paypal ? ok() : fail(); s.onerror = fail;
+    setTimeout(fail, 15000);
+    document.head.appendChild(s);
+  });
+  sdk.catch(() => { sdk = null; });
+  return sdk;
+}
+function showPay(note = "") {
+  const o = order;
+  $("drTitle").textContent = "Bezahlen";
+  $("drBody").innerHTML = `<p class="ordno">Bestellnummer <b>${o.no}</b></p>
+    <div class="paysum">${o.items.map(c => `<div class="sum"><span>${c.q}× ${esc(c.name)}<br><small>${esc(c.v)}</small></span><span>${eur(c.price * c.q)}</span></div>`).join("")}
+    <div class="sum"><span>Versand</span><span>${o.pickup ? "Abholung" : (o.ship ? eur(o.ship) : "Kostenlos")}</span></div>
+    <div class="sum t"><span>Gesamt</span><span>${eur(o.tot)}</span></div></div>
+    <p class="fine">${o.pickup ? "Abholung in Delitzsch, den Termin machen wir nach der Zahlung aus." : `Lieferung an ${esc(o.f.name)}, ${esc(o.f.str)}, ${esc(o.f.plz)} ${esc(o.f.ort)}`}</p>
+    ${note ? `<p class="err" role="alert">${note}</p>` : ""}
+    <div id="ppBtns" class="ppbtns"><p class="fine center">PayPal wird geladen …</p></div>
+    <p class="fine center">Du kannst mit deinem PayPal-Konto bezahlen oder, wenn angeboten, ohne Konto mit Karte.</p>`;
+  $("drFoot").innerHTML = `<button class="txtbtn" id="back" style="width:100%">Angaben ändern</button>`;
+  loadPayPal().then(renderButtons, showMail.bind(null, "PayPal konnte nicht geladen werden, zum Beispiel wegen eines Werbeblockers. Schick mir die Bestellung einfach per E-Mail."));
+}
+function renderButtons() {
+  const o = order, box = $("ppBtns"); if (!box) return;
+  box.innerHTML = "";
+  const two = n => n.toFixed(2);
+  const pu = {
+    reference_id: o.no, invoice_id: o.no, custom_id: o.no,
+    description: (`Bestellung ${o.no}` + (o.f.msg ? ` · ${o.f.msg}` : "")).slice(0, 127),
+    items: o.items.map(c => ({ name: (c.pc ? `Gaming-PC ${c.v}` : c.name).slice(0, 127), description: (c.pc ? "Refurbished, 12 Monate Gewährleistung" : c.v).slice(0, 127), unit_amount: { currency_code: "EUR", value: two(c.price) }, quantity: String(c.q), category: "PHYSICAL_GOODS", sku: c.id })),
+    amount: { currency_code: "EUR", value: two(o.tot), breakdown: { item_total: { currency_code: "EUR", value: two(o.sub) }, shipping: { currency_code: "EUR", value: two(o.ship) } } }
+  };
+  if (!o.pickup) pu.shipping = { name: { full_name: o.f.name.slice(0, 300) }, address: { address_line_1: o.f.str, admin_area_2: o.f.ort, postal_code: o.f.plz, country_code: "DE" } };
+  paypal.Buttons({
+    style: { layout: "vertical", color: "gold", shape: "pill", label: "pay", height: 48 },
+    createOrder: (d, actions) => actions.order.create({ intent: "CAPTURE", purchase_units: [pu],
+      application_context: { brand_name: "OP Systems", locale: "de-DE", user_action: "PAY_NOW", shipping_preference: o.pickup ? "NO_SHIPPING" : "SET_PROVIDED_ADDRESS" } }),
+    onApprove: (d, actions) => actions.order.capture().then(r => paid(r)),
+    onCancel: () => showPay("Zahlung abgebrochen. Du kannst es einfach nochmal versuchen."),
+    onError: () => showMail("Bei PayPal ist etwas schiefgegangen, es wurde nichts abgebucht. Schick mir die Bestellung per E-Mail, dann klären wir die Zahlung.")
+  }).render(box).catch(() => showMail("PayPal konnte nicht geladen werden. Schick mir die Bestellung einfach per E-Mail."));
+}
+function paid(r) {
+  const o = order, id = r?.purchase_units?.[0]?.payments?.captures?.[0]?.id || "";
+  cart = []; pickup = false; save();
+  $("cartCount").textContent = 0; $("cartCount").dataset.n = 0;
+  $("drTitle").textContent = "Danke!";
+  $("drBody").innerHTML = `<div class="paid"><b>Bezahlt.</b> Deine Bestellung <b>${o.no}</b> ist bei mir angekommen.</div>
+    <ol class="next"><li>PayPal schickt dir gleich eine Bestätigung an deine PayPal-E-Mail.</li>
+    <li>${o.pickup ? "Ich melde mich bei dir und wir machen einen Abholtermin aus." : "Ich verpacke deine Bestellung und schicke sie in 1–3 Werktagen los. Die Sendungsnummer bekommst du per E-Mail."}</li></ol>
+    <p class="fine">Fragen? Schreib an <a href="mailto:${OP.mail}?subject=${encodeURIComponent("Bestellung " + o.no)}">${esc(OP.mail)}</a> und nenne die Bestellnummer.${id ? ` PayPal-Transaktion: ${esc(id)}` : ""}</p>`;
+  $("drFoot").innerHTML = `<button class="btn" id="newOrder">Weiter einkaufen</button>`;
+}
+
+/* Weg 2: Bestellung per E-Mail (wenn PayPal nicht geht) */
+function showMail(note = "") {
+  const o = order, tot = o.tot;
   $("drTitle").textContent = "Fast geschafft";
-  const mailto = `mailto:${OP.mail}?subject=${encodeURIComponent("Bestellung " + no)}&body=${encodeURIComponent(txt)}`;
+  const mailto = `mailto:${OP.mail}?subject=${encodeURIComponent("Bestellung " + o.no)}&body=${encodeURIComponent(o.txt)}`;
   const pay = OP.paypalMe ? `https://www.paypal.com/paypalme/${encodeURIComponent(OP.paypalMe)}/${tot.toFixed(2)}EUR` : "";
-  $("drBody").innerHTML = `<p class="ordno">Bestellnummer <b>${no}</b></p>
+  $("drBody").innerHTML = `<p class="ordno">Bestellnummer <b>${o.no}</b></p>${note ? `<p class="err" role="alert">${note}</p>` : ""}
     <ol class="next"><li><b>Bestellung senden.</b> Tippe auf den Button, dein E-Mail-Programm öffnet sich mit allen Angaben. Dann nur noch auf Senden.</li>
-    <li><b>Bezahlen.</b> ${pay ? `Bezahle ${eur(tot)} mit PayPal und gib die Bestellnummer als Nachricht an.` : `Ich schicke dir eine PayPal-Zahlungsanforderung über ${eur(tot)} an ${esc(f.mail)}.`}</li>
+    <li><b>Bezahlen.</b> ${pay ? `Bezahle ${eur(tot)} mit PayPal und gib die Bestellnummer als Nachricht an.` : `Ich schicke dir eine PayPal-Zahlungsanforderung über ${eur(tot)} an ${esc(o.f.mail)}.`}</li>
     <li><b>Fertig.</b> Sobald das Geld da ist, verpacke ich deine Bestellung.</li></ol>
     <details class="copybox"><summary>E-Mail öffnet sich nicht?</summary><p class="fine">Kopiere die Bestellung und schick sie an ${esc(OP.mail)}.</p><div class="order" id="ordTxt"></div><button class="txtbtn" id="copy">Bestellung kopieren</button></details>`;
-  $("ordTxt").textContent = txt;
+  $("ordTxt").textContent = o.txt;
   $("drFoot").innerHTML = `<a class="btn" href="${mailto}">Bestellung per E-Mail senden</a>`
     + (pay ? `<a class="btn quiet" href="${pay}" target="_blank" rel="noopener">Mit PayPal bezahlen</a>` : "")
     + `<button class="txtbtn" id="newOrder" style="width:100%;margin-top:6px">Gesendet, Warenkorb leeren</button>`;
 }
 
+function fillBack() {
+  const f = order.f, set = (id, v) => { if ($(id)) $(id).value = v; };
+  set("f-name", f.name); set("f-mail", f.mail); set("f-str", f.str); set("f-plz", f.plz); set("f-ort", f.ort); set("f-msg", f.msg);
+  if ($("f-gw")) $("f-gw").checked = true;
+}
 function openCart() { step = step === "done" ? "done" : "cart"; $("dr").classList.add("on"); $("ov").classList.add("on"); render(); $("closeCart").focus(); }
 function close() { $("dr").classList.remove("on"); $("ov").classList.remove("on"); }
 
@@ -146,10 +221,10 @@ document.addEventListener("click", e => {
   else if (t.id === "openCart") openCart();
   else if (t.id === "closeCart") close();
   else if (t.id === "toCheckout") { step = "checkout"; render(); }
-  else if (t.id === "back") { step = "cart"; render(); }
+  else if (t.id === "back") { if (step === "done" && order) { step = "checkout"; pickup = order.pickup; render(); fillBack(); } else { step = "cart"; render(); } }
   else if (t.id === "placeOrder") place();
   else if (t.id === "copy") { const txt = $("ordTxt").textContent; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Bestellung kopiert"), () => toast("Bitte den Text markieren und kopieren")); }
-  else if (t.id === "newOrder") { cart = []; pickup = false; save(); step = "cart"; render(); close(); toast("Danke für deine Bestellung"); }
+  else if (t.id === "newOrder") { cart = []; pickup = false; order = null; save(); step = "cart"; render(); close(); }
 });
 document.addEventListener("change", e => { if (e.target.name === "mode") { pickup = e.target.value === "pick"; render(); } });
 $("ov").addEventListener("click", close);

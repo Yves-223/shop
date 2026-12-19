@@ -318,7 +318,7 @@ write("/rechtliches/", head({ title: "Impressum, AGB, Widerruf & Datenschutz | O
 <h1>Rechtliches.</h1>
 <p class="lead">Impressum, Widerrufsbelehrung, Datenschutzerklärung und AGB.</p>
 <nav class="toc" aria-label="Inhalt"><a href="#impressum">Impressum</a><a href="#widerruf">Widerruf</a><a href="#datenschutz">Datenschutz</a><a href="#agb">AGB</a></nav>
-${fs.readFileSync("partials/legal.html", "utf8")}
+${fs.readFileSync("partials/legal.html", "utf8").replace(OP.paypalClientId ? /<!--mail-->[\s\S]*?<!--\/mail-->/g : /<!--checkout-->[\s\S]*?<!--\/checkout-->/g, "").replace(/<!--\/?(mail|checkout)-->/g, "")}
 </div></main>
 ` + FOOT);
 

@@ -2,7 +2,8 @@
    Nach Änderungen: node build.mjs ausführen (erzeugt alle Seiten neu). */
 window.OP = {
   site: "https://opsystems.eu",
-  paypalMe: "",                       // z. B. "opsystems" für paypal.me/opsystems
+  paypalClientId: "BAARKVFGhA96_kGiyVhGUeqIAh_I_MU8hb53uaf4c6O0efBeuOmIJ-I3gpwLjLtdL8rZdapmyjPLMmZ6Wg",               // Live-Client-ID von developer.paypal.com (leer = Bestellung per E-Mail)
+  paypalMe: "",                       // nur Notlösung, falls der PayPal-Button nicht lädt
   mail: "opsystems.pc@gmail.com",
   instagram: "https://www.instagram.com/op_systems_/",
   tiktok: "https://www.tiktok.com/@opsystems_",

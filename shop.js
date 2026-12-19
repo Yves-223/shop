@@ -7,10 +7,17 @@ const FREE_FROM = 25, SHIP = 3.99;     // Zubehör: ab 25 € kostenlos, sonst 3
 const SHIP_PC = 14.90;                   // Versand pro PC
 
 /* Zubehör */
+const COLORS = [
+  {n:"Weiß",c:"#f4f3ef"},{n:"Schwarz",c:"#1d1d1f"},{n:"Rot",c:"#c62a2f"},{n:"Rosa",c:"#f1a9c0"},
+  {n:"Beige",c:"#d8c4a2"},{n:"Braun",c:"#74503a"},{n:"Grün",c:"#3f8a4e"}
+];
 const P = [
-  {id:"kissen-ps5", name:"Controller-Kissen PS5", v:"Weiß, für DualSense", price:14.90, img:"img/ps5.jpg", d:"Die Mulde ist auf den DualSense abgestimmt."},
-  {id:"kissen-xbox", name:"Controller-Kissen Xbox", v:"Weiß, für Xbox", price:14.90, img:"img/xbox.jpg", d:"Getestet mit dem Xbox Elite Series 2."},
-  {id:"airpods", name:"AirPods-Kissen", v:"Weiß, für AirPods Pro", price:9.90, img:"img/airpods.jpg", d:"Ein kleines Sofa für dein Ladecase."}
+  {id:"kissen-ps5", name:"Controller-Kissen PS5", price:14.90, d:"Die Mulde ist auf den PS5 DualSense abgestimmt.",
+   imgs:["img/ps5.jpg","img/ps5-3.jpg","img/ps5-2.jpg","img/ps5-4.jpg","img/ps5-5.jpg"]},
+  {id:"kissen-xbox", name:"Controller-Kissen Xbox", price:14.90, d:"Getestet mit dem Xbox Elite Series 2, passt auch für den normalen Xbox-Controller.",
+   imgs:["img/xbox.jpg","img/xbox-2.jpg","img/xbox-3.jpg"]},
+  {id:"airpods", name:"AirPods-Kissen", price:9.90, d:"Ein kleines Sofa für dein AirPods-Pro-Ladecase.",
+   imgs:["img/airpods.jpg","img/airpods-4.jpg","img/airpods-2.jpg"]}
 ];
 
 /* Gaming-PCs
@@ -91,20 +98,48 @@ function openPC(id){
 function closePC(){ const m=$("pcModal"); if(m) m.classList.remove("on"); if(!$("dr").classList.contains("on")) $("ov").classList.remove("on"); }
 
 /* ---------- Zubehör ---------- */
-const opts = {}; P.forEach(p => { if(p.opt) opts[p.id] = p.opt[0]; });
 const itemCard = p => `<article class="item">
-  <img src="${p.img}" alt="${esc(p.name)}" loading="lazy">
+  <button class="pics" data-item="${p.id}" aria-label="${esc(p.name)} ansehen"><img src="${p.imgs[0]}" alt="${esc(p.name)}" loading="lazy">${p.imgs[1]?`<img class="alt" src="${p.imgs[1]}" alt="" loading="lazy">`:""}<span class="more">${p.imgs.length} Fotos</span></button>
   <h3>${esc(p.name)}</h3><p>${esc(p.d)}</p>
-  ${p.opt ? `<div class="seg" role="group" aria-label="Controller wählen">${p.opt.map((o,i)=>`<button aria-pressed="${i?"false":"true"}" data-p="${p.id}" data-o="${o}">${o}</button>`).join("")}</div>` : ""}
-  <div class="f"><span class="pr">${eur(p.price)}</span><button class="btn small" data-add="${p.id}">In den Warenkorb</button></div></article>`;
+  <div class="dots-c" aria-label="${COLORS.length} Farben">${COLORS.map(c=>`<i style="background:${c.c}"></i>`).join("")}</div>
+  <div class="f"><span class="pr">${eur(p.price)}</span><button class="btn small" data-item="${p.id}">Farbe wählen</button></div></article>`;
 if($("accGrid")) $("accGrid").innerHTML = P.map(itemCard).join("");
 
-/* ---------- Warenkorb ---------- */
-function add(id){
+let curColor = "Weiß";
+function openItem(id){
   const p = P.find(x=>x.id===id); if(!p) return;
-  const v = p.opt ? p.v + ", für " + opts[id] : p.v;
+  curColor = "Weiß";
+  const box = $("pcBox"); box.style.setProperty("--g","#2997ff");
+  box.innerHTML = `<div class="gal"><div class="main" id="galMain"><img src="${p.imgs[0]}" alt="${esc(p.name)}"></div>
+      <div class="thumbs">${p.imgs.map((s,i)=>`<button data-gal="${i}" aria-label="Foto ${i+1}" aria-current="${i?"false":"true"}"><img src="${s}" alt=""></button>`).join("")}</div></div>
+    <div class="in"><button class="x" data-closepc aria-label="Schließen">×</button>
+      <h3 id="pcTitle">${esc(p.name)}</h3>
+      <p style="color:var(--mute)">${esc(p.d)}</p>
+      <div><p class="clabel">Farbe: <b id="cName">Weiß</b></p>
+        <div class="swatches" role="radiogroup" aria-label="Farbe">${COLORS.map((c,i)=>`<button role="radio" aria-checked="${i?"false":"true"}" aria-label="${c.n}" data-color="${c.n}" style="--c:${c.c}"></button>`).join("")}</div>
+        <p class="fine" id="cNote">Weiß ist auf Lager und geht sofort raus.</p></div>
+      <dl><dt>Material</dt><dd>PLA, 3D-gedruckt</dd></dl>
+      <div class="buy"><div class="price">${eur(p.price)}</div>
+        <p style="font-size:14px;color:var(--mute)">Versand 3,99 €, ab 25 € kostenlos.</p>
+        <button class="btn" data-additem="${p.id}">In den Warenkorb</button></div>
+    </div>`;
+  $("pcModal").classList.add("on"); $("ov").classList.add("on");
+  box.querySelector(".x").focus();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-color]"); if(!b) return;
+  curColor = b.dataset.color;
+  b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked", x===b));
+  $("cName").textContent = curColor;
+  $("cNote").textContent = curColor==="Weiß" ? "Weiß ist auf Lager und geht sofort raus." : "Andere Farben drucke ich nach deiner Bestellung, das dauert 1–2 Tage länger.";
+});
+
+/* ---------- Warenkorb ---------- */
+function add(id, color){
+  const p = P.find(x=>x.id===id); if(!p) return;
+  const v = "Farbe " + (color||"Weiß");
   const key = id + "|" + v, ex = cart.find(c=>c.key===key);
-  ex ? ex.q++ : cart.push({key, id, name:p.name, v, price:p.price, img:p.img, q:1});
+  ex ? ex.q++ : cart.push({key, id, name:p.name, v, price:p.price, img:p.imgs[0], q:1});
   save(); render(); toast(p.name + " liegt im Warenkorb");
 }
 function addPC(id){
@@ -144,7 +179,7 @@ function render(){
     const sug = cart.some(c=>c.id==="airpods") ? (cart.some(c=>c.id.startsWith("kissen")) ? null : P[0]) : P.find(p=>p.id==="airpods");
     $("drBody").innerHTML = info + cart.map((c,i)=>`<div class="it">${thumb(c)}<div><div class="n">${esc(c.name)}</div><div class="v">${esc(c.v)}</div><div class="v">${eur(c.price)}</div></div>
       <div class="qty">${c.pc ? `<button data-dec="${i}" aria-label="${esc(c.v)} entfernen">×</button>` : `<button data-dec="${i}" aria-label="Eins weniger">−</button><span>${c.q}</span><button data-inc="${i}" aria-label="Eins mehr">+</button>`}</div></div>`).join("")
-      + (sug ? `<div class="up"><img src="${sug.img}" alt=""><div>${esc(sug.name)}<br><span style="color:var(--mute)">${eur(sug.price)}</span></div><button class="txtbtn" data-add="${sug.id}">Hinzufügen</button></div>` : "");
+      + (sug ? `<div class="up"><img src="${sug.imgs[0]}" alt=""><div>${esc(sug.name)}<br><span style="color:var(--mute)">${eur(sug.price)}</span></div><button class="txtbtn" data-add="${sug.id}">Hinzufügen</button></div>` : "");
     $("drFoot").innerHTML = `<div class="sum"><span>Zwischensumme</span><span>${eur(s)}</span></div><div class="sum"><span>Versand</span><span>${shipLabel()}</span></div><div class="sum t"><span>Gesamt</span><span>${eur(tot)}</span></div><button class="btn" id="toCheckout">Zur Kasse</button>`;
   } else {
     $("drTitle").textContent = "Lieferung";
@@ -198,10 +233,11 @@ document.addEventListener("click", e => {
   const d = t.dataset;
   if(d.add) add(d.add);
   else if(d.pc) openPC(d.pc);
+  else if(d.item) openItem(d.item);
+  else if(d.additem){ add(d.additem, curColor); closePC(); }
   else if(d.addpc) addPC(d.addpc);
   else if(t.hasAttribute("data-closepc")) closePC();
   else if(d.f){ document.querySelectorAll("[data-pcgrid]").forEach(g=>g.dataset.filter=d.f); document.querySelectorAll(".seg [data-f]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.f===d.f)); renderPCs(); if(!t.closest(".seg")) $("pcs")?.scrollIntoView({behavior:"smooth"}); }
-  else if(d.p){ opts[d.p] = d.o; t.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b===t)); }
   else if(d.inc){ cart[+d.inc].q++; save(); render(); }
   else if(d.dec){ const i=+d.dec; cart[i].q--; if(cart[i].q<1 || cart[i].pc) cart.splice(i,1); save(); render(); }
   else if(t.id==="openCart") openCart();

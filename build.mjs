@@ -21,7 +21,7 @@ const pcUrl = p => `/gaming-pcs/${p.slug}/`, itemUrl = p => `/zubehoer/${p.slug}
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
 
 /* ---------- Bausteine ---------- */
-function head({ title, desc, url, image = "/img/og.jpg", type = "website", extra = "", noindex = false }) {
+function head({ title, desc, url, image = "/img/og-op.jpg", type = "website", extra = "", noindex = false }) {
   return `<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -229,7 +229,7 @@ for (const p of OP.pcs) {
   const spec = [["Prozessor", p.cpu], ["Grafikkarte", p.gpu], ["Arbeitsspeicher", p.ram], ["SSD", p.ssd], ["Mainboard", p.board], ["Netzteil", p.psu], ["Gehäuse", p.caseTxt], ["System", p.sys], ["Extras", p.extras]].filter(r => r[1]);
   write(url, head({ title: `Gaming-PC ${p.name} – ${p.status === "da" ? p.price + " €" : "bald verfügbar"} | OP Systems`,
     desc: `Refurbished Gaming-PC: ${p.cpu}, ${p.gpu}, ${p.ram}, ${p.ssd}. Geprüft in Delitzsch, mit Rechnung. ${p.status === "da" ? `Preis ${p.price} €, Versand 14,90 € oder Abholung.` : "Bald verfügbar."}`,
-    url, image: p.imgs.length ? `/img/${p.imgs[0]}.jpg` : "/img/og.jpg", type: "product", extra: jl, noindex: p.status === "weg" })
+    url, image: p.imgs.length ? `/img/${p.imgs[0]}.jpg` : "/img/og-op.jpg", type: "product", extra: jl, noindex: p.status === "weg" })
   + nav("pcs") + `<main class="pdp"><div class="wrap">
   <nav class="crumbs" aria-label="Brotkrümel"><a href="/">Start</a><span>›</span><a href="/gaming-pcs/">Gaming-PCs</a><span>›</span><span aria-current="page">${esc(p.name)}</span></nav>
   <div class="pdp-grid">

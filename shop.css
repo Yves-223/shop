@@ -9,7 +9,7 @@
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:60px}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--white);color:var(--ink);font:17px/1.47 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
 img{max-width:100%;display:block}
 h1,h2,h3,p{margin:0}
@@ -35,8 +35,8 @@ a:hover{text-decoration:underline}
 
 /* Navigation */
 nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
-nav .wrap{display:flex;align-items:center;gap:28px;height:52px}
-.logo{font-weight:700;font-size:18px;letter-spacing:-.03em;color:var(--ink);margin-right:auto}
+nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{font-weight:800;font-size:clamp(22px,2.4vw,27px);letter-spacing:-.04em;color:var(--ink);margin-right:auto;line-height:1}
 .logo:hover{text-decoration:none}
 nav .nl{font-size:14px;color:var(--ink);opacity:.8}
 nav .nl:hover{opacity:1;text-decoration:none}

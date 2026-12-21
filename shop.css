@@ -340,3 +340,7 @@ form.co .mode label:has(input:checked){border-color:var(--blue);box-shadow:inset
 .chips span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .chips span:first-child{grid-column:1/-1}
 .chips .gpu{grid-column:1/-1;background:#eaf6ee;border-color:#b9e2c5;font-weight:600}
+.local .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px);margin-top:18px}
+.local p{color:var(--mute);line-height:1.6;margin:0}
+.local b{color:inherit;font-weight:600}
+@media (max-width:760px){.local .cols{grid-template-columns:1fr}}

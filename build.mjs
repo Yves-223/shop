@@ -78,7 +78,9 @@ const FOOT = `<footer class="site"><div class="wrap">
 </body>
 </html>
 `;
-const ORG = { "@context": "https://schema.org", "@type": "Organization", name: "OP Systems", url: SITE + "/", logo: SITE + "/icon-512.png", email: OP.mail,
+const ORG = { "@context": "https://schema.org", "@type": "ComputerStore", "@id": SITE + "/#shop", name: "OP Systems", image: SITE + "/img/og-op.jpg", priceRange: "€€",
+  description: "Refurbished Gaming-PCs, in Delitzsch bei Leipzig gebaut und getestet. Versand deutschlandweit oder Abholung.",
+  areaServed: ["Delitzsch", "Leipzig", "Halle (Saale)", "Bitterfeld-Wolfen", "Eilenburg", "Schkeuditz", "Sachsen", "Sachsen-Anhalt", "Deutschland"].map(n => ({ "@type": "Place", name: n })), url: SITE + "/", logo: SITE + "/icon-512.png", email: OP.mail,
   founder: "Yves Gebert", address: { "@type": "PostalAddress", streetAddress: "Am Rödgener Anger 11", postalCode: "04509", addressLocality: "Delitzsch", addressCountry: "DE" },
   sameAs: [OP.instagram, OP.tiktok] };
 const crumbs = list => ld({ "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -116,6 +118,7 @@ const TRUST = `<section class="sec paper trust" aria-label="Darauf kannst du dic
   <div>${ICON.back}<b>14 Tage Widerruf</b><p>Passt etwas nicht, kannst du innerhalb von 14 Tagen zurückgeben.</p></div>
 </div></section>
 `;
+const faqLd = qs => ld({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ") } })) });
 const faq = (title, qs) => `<section class="sec faq" id="faq"><div class="wrap">
   <h2 class="h2">${title}</h2>
   <div class="list">${qs.map(([q, a]) => `
@@ -138,9 +141,9 @@ const Q = {
 
 /* ---------- Startseite ---------- */
 const slides = PCS.filter(p => p.status !== "weg").slice(0, 4);
-write("/", head({ title: "Gaming-PCs kaufen – refurbished & getestet | OP Systems Delitzsch",
-  desc: "Refurbished Gaming-PCs aus Delitzsch bei Leipzig: geprüft, mit Rechnung und Gewährleistung. Versand für 14,90 € oder Abholung. Dazu Controller-Halterungen aus dem 3D-Drucker.",
-  url: "/", extra: ld(ORG) + ld({ "@context": "https://schema.org", "@type": "WebSite", name: "OP Systems", url: SITE + "/" }) })
+write("/", head({ title: "Gaming-PC kaufen bei Leipzig – gebraucht, refurbished & getestet | OP Systems",
+  desc: "Gebrauchte Gaming-PCs, refurbished in Delitzsch bei Leipzig: einzeln geprüft, mit Rechnung und 12 Monaten Gewährleistung. Versand deutschlandweit für 14,90 € oder kostenlose Abholung.",
+  url: "/", extra: ld(ORG) + ld({ "@context": "https://schema.org", "@type": "WebSite", name: "OP Systems", url: SITE + "/" }) + faqLd([Q.ship, Q.pay, Q.time, Q.used, Q.pla, Q.pick]) })
 + nav("home") + `<main>
 <header class="hero"><div class="wrap">
   <h1>Dein Gaming-PC.<span>Fertig zum Spielen.</span></h1>
@@ -172,18 +175,26 @@ ${TRUST}
   <div class="ctas"><a class="btn quiet" href="${OP.instagram}" target="_blank" rel="noopener">Neue Builds auf Instagram</a><a href="mailto:${OP.mail}">${OP.mail}</a></div>
 </div></div></section>
 
-${faq("Gut zu wissen.", [Q.ship, Q.pay, Q.time, Q.used, Q.pla])}
+<section class="sec local"><div class="wrap">
+  <h2 class="h2">Gaming-PC kaufen in Leipzig und Umgebung.</h2>
+  <div class="cols">
+    <p>Du suchst einen <b>gebrauchten Gaming-PC</b>, der wirklich läuft? Ich baue jeden PC selbst in <b>Delitzsch</b>, rund 20 Minuten von <b>Leipzig</b>. Jede Grafikkarte, jeder Prozessor und jeder Arbeitsspeicher wird vorher geprüft. Danach kommt ein Stresstest, damit dein PC zu Hause nicht zu heiß wird oder abstürzt.</p>
+    <p>Aus <b>Leipzig, Halle, Bitterfeld-Wolfen, Eilenburg oder Schkeuditz</b> holst du deinen PC einfach kostenlos ab und schaust ihn dir vorher an. Überall sonst in Deutschland kommt er sicher verpackt per Paket für ${eur(OP.shipPC)}. Du bekommst eine Rechnung, 12 Monate Gewährleistung und 14 Tage Widerrufsrecht.</p>
+  </div>
+</div></section>
+
+${faq("Gut zu wissen.", [Q.ship, Q.pay, Q.time, Q.used, Q.pla, Q.pick])}
 </main>
 ` + FOOT);
 
 /* ---------- Gaming-PCs ---------- */
-write("/gaming-pcs/", head({ title: "Refurbished Gaming-PCs kaufen – geprüft & mit Rechnung | OP Systems",
-  desc: "Alle Gaming-PCs von OP Systems: refurbished, in Delitzsch gebaut und getestet. Mit Rechnung und 12 Monaten Gewährleistung. Versand 14,90 € oder Abholung.",
-  url: "/gaming-pcs/", extra: crumbs([["Start", "/"], ["Gaming-PCs", "/gaming-pcs/"]]) })
+write("/gaming-pcs/", head({ title: "Gebrauchte Gaming-PCs kaufen – refurbished & geprüft | OP Systems",
+  desc: "Gebrauchte Gaming-PCs mit RTX und Radeon, refurbished in Delitzsch bei Leipzig. Einzeln getestet, mit Rechnung und 12 Monaten Gewährleistung. Versand 14,90 € oder Abholung.",
+  url: "/gaming-pcs/", extra: crumbs([["Start", "/"], ["Gaming-PCs", "/gaming-pcs/"]]) + faqLd([Q.ship, Q.pay, Q.used, Q.fix, Q.back, Q.pick, Q.up]) })
 + nav("pcs") + `<main>
 <header class="pagehead"><div class="wrap">
   <h1>Gaming-PCs.</h1>
-  <p class="lead">Refurbished, in Delitzsch gebaut und vor dem Versand getestet. Jeder ein Einzelstück.</p>
+  <p class="lead">Gebrauchte Gaming-PCs, refurbished in Delitzsch bei Leipzig und vor dem Versand getestet. Jeder ein Einzelstück.</p>
   <ul class="checks"><li>Versand ${eur(OP.shipPC)}</li><li>Abholung kostenlos</li><li>Mit Rechnung</li><li>14 Tage Widerruf</li></ul>
 </div></header>
 
@@ -217,18 +228,19 @@ ${TRUST}${faq("Häufige Fragen.", [Q.ship, Q.pay, Q.used, Q.fix, Q.back, Q.pick,
 ` + FOOT);
 
 /* ---------- PC-Seiten ---------- */
+function pcDesc(p) { return `Gebrauchter Gaming-PC, refurbished und getestet: ${p.cpu}, ${p.gpu}, ${p.ram}, ${p.ssd}${p.board ? ", " + p.board : ""}${p.psu ? ", Netzteil " + p.psu : ""}${p.caseTxt ? ", Gehäuse " + p.caseTxt : ""}. ${p.sys || ""}. In Delitzsch bei Leipzig gebaut, mit Rechnung und 12 Monaten Gewährleistung. Versand deutschlandweit oder Abholung.`.replace(/\. \./g, "."); }
 for (const p of OP.pcs) {
   const url = pcUrl(p);
   const others = PCS.filter(x => x.id !== p.id && x.status !== "weg").slice(0, 3);
   let jl = crumbs([["Start", "/"], ["Gaming-PCs", "/gaming-pcs/"], [p.name, url]]);
   if (p.imgs.length && p.status !== "bald") jl += ld({ "@context": "https://schema.org", "@type": "Product", name: "Gaming-PC " + p.name, image: p.imgs.map(n => `${SITE}/img/${n}.jpg`),
-    description: `Refurbished Gaming-PC mit ${p.cpu}, ${p.gpu}, ${p.ram} und ${p.ssd}.`, brand: { "@type": "Brand", name: "OP Systems" }, sku: p.id,
+    description: pcDesc(p), brand: { "@type": "Brand", name: "OP Systems" }, sku: p.id, mpn: p.id, category: "Gaming-PC", color: p.caseTxt && /weiß/i.test(p.caseTxt) ? "Weiß" : "Schwarz",
     offers: { "@type": "Offer", url: SITE + url, priceCurrency: "EUR", price: p.price, itemCondition: "https://schema.org/RefurbishedCondition",
       availability: p.status === "da" ? "https://schema.org/InStock" : "https://schema.org/SoldOut", seller: { "@type": "Organization", name: "OP Systems" },
       shippingDetails: shipping(OP.shipPC), hasMerchantReturnPolicy: returns } });
   const spec = [["Prozessor", p.cpu], ["Grafikkarte", p.gpu], ["Arbeitsspeicher", p.ram], ["SSD", p.ssd], ["Mainboard", p.board], ["Netzteil", p.psu], ["Gehäuse", p.caseTxt], ["System", p.sys], ["Extras", p.extras]].filter(r => r[1]);
   write(url, head({ title: `Gaming-PC ${p.name} – ${p.status === "da" ? p.price + " €" : "bald verfügbar"} | OP Systems`,
-    desc: `Refurbished Gaming-PC: ${p.cpu}, ${p.gpu}, ${p.ram}, ${p.ssd}. Geprüft in Delitzsch, mit Rechnung. ${p.status === "da" ? `Preis ${p.price} €, Versand 14,90 € oder Abholung.` : "Bald verfügbar."}`,
+    desc: `Gebrauchter Gaming-PC (refurbished): ${p.chips ? p.chips.join(", ") : p.cpu + ", " + p.gpu}. Geprüft in Delitzsch bei Leipzig, mit Rechnung. ${p.status === "da" ? `Preis ${p.price} €, Versand 14,90 € oder Abholung.` : "Bald verfügbar."}`,
     url, image: p.imgs.length ? `/img/${p.imgs[0]}.jpg` : "/img/og-op.jpg", type: "product", extra: jl, noindex: p.status === "weg" })
   + nav("pcs") + `<main class="pdp"><div class="wrap">
   <nav class="crumbs" aria-label="Brotkrümel"><a href="/">Start</a><span>›</span><a href="/gaming-pcs/">Gaming-PCs</a><span>›</span><span aria-current="page">${esc(p.name)}</span></nav>
@@ -333,3 +345,40 @@ const urls = ["/", "/gaming-pcs/", "/zubehoer/", ...OP.items.map(itemUrl), ...OP
 fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log("gebaut:", urls.length, "Seiten im Sitemap");
+
+/* ---------- Produkt-Feed für Google Merchant Center ---------- */
+const x = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const feedItem = f => `  <item>
+    <g:id>${x(f.id)}</g:id>
+    <title>${x(f.title)}</title>
+    <description>${x(f.desc)}</description>
+    <link>${SITE}${f.url}</link>
+    <g:image_link>${SITE}/img/${f.imgs[0]}.jpg</g:image_link>
+${f.imgs.slice(1, 10).map(n => `    <g:additional_image_link>${SITE}/img/${n}.jpg</g:additional_image_link>`).join("\n")}
+    <g:availability>${f.avail}</g:availability>
+    <g:price>${f.price.toFixed(2)} EUR</g:price>
+    <g:condition>${f.cond}</g:condition>
+    <g:brand>OP Systems</g:brand>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:google_product_category>${x(f.cat)}</g:google_product_category>
+    <g:product_type>${x(f.type)}</g:product_type>${f.color ? `\n    <g:color>${x(f.color)}</g:color>` : ""}
+    <g:shipping><g:country>DE</g:country><g:service>Paket</g:service><g:price>${f.ship.toFixed(2)} EUR</g:price></g:shipping>
+  </item>`;
+const feed = [
+  ...OP.pcs.filter(p => p.status === "da" && p.imgs.length).map(p => ({ id: p.id, title: `Gaming-PC ${p.chips ? p.chips.join(" | ") : p.name} – refurbished`, desc: pcDesc(p), url: pcUrl(p), imgs: p.imgs,
+    avail: "in_stock", price: p.price, cond: "refurbished", cat: "Electronics > Computers > Desktop Computers", type: "Gaming-PCs > " + p.tier,
+    color: p.caseTxt && /weiß/i.test(p.caseTxt) ? "Weiß" : "Schwarz", ship: OP.shipPC })),
+  ...OP.items.map(p => ({ id: p.id, title: p.seo, desc: p.long.join(" ") + " " + p.bullets.join(". ") + ".", url: itemUrl(p), imgs: p.imgs,
+    avail: "in_stock", price: p.price, cond: "new", cat: "Electronics > Video Game Console Accessories", type: "Zubehör > Halterungen",
+    color: "", ship: p.price >= OP.freeFrom ? 0 : OP.ship }))
+];
+fs.writeFileSync("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+  <title>OP Systems</title>
+  <link>${SITE}/</link>
+  <description>Gaming-PCs und Zubehör von OP Systems</description>
+${feed.map(feedItem).join("\n")}
+</channel>
+</rss>
+`);

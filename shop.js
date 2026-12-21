@@ -8,6 +8,21 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const item = id => OP.items.find(x => x.id === id);
 const pc = id => OP.pcs.find(x => x.id === id);
 
+/* ---------- Besucherzählung (ohne Cookies, ohne Speicherung auf dem Gerät, keine IP) ---------- */
+const STAT_URL = "https://alyzkazssklxkkznjiyt.supabase.co/rest/v1/visits", STAT_KEY = "sb_publishable_HNvTs7LGNSmf8mk8bKcYwg_R0taYIQS";
+function track(ev, it) {
+  try {
+    if (navigator.doNotTrack === "1" || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
+    let ref = "";
+    try { const h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "").replace(/^l\.|^lm\.|^m\./, "") : ""; if (h && h !== location.hostname.replace(/^www\./, "")) ref = h.slice(0, 100); } catch (e) {}
+    const u = new URLSearchParams(location.search).get("utm_source"); if (u) ref = u.slice(0, 100);
+    const w = Math.min(screen.width, screen.height), dev = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Handy" : (/iPad|Tablet/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && w >= 700 && /Mac/.test(navigator.userAgent))) ? "Tablet" : "Computer";
+    fetch(STAT_URL, { method: "POST", keepalive: true, headers: { apikey: STAT_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ path: location.pathname.slice(0, 200), ev, ref, dev, item: String(it || "").slice(0, 80) }) }).catch(() => {});
+  } catch (e) {}
+}
+track("aufruf");
+
 /* ---------- Warenkorb-Zustand ---------- */
 let cart = [], step = "cart", pickup = false;
 try { cart = JSON.parse(localStorage.getItem("op-cart") || "[]"); if (!Array.isArray(cart)) cart = []; } catch (e) { cart = []; }
@@ -22,10 +37,12 @@ function addItem(id, color) {
   const v = "Farbe " + (color || OP.stockColor);
   const key = id + "|" + v, ex = cart.find(c => c.key === key);
   ex ? ex.q++ : cart.push({ key, id, name: p.name, v, price: p.price, img: p.imgs[0], q: 1 });
+  track("warenkorb", id);
   step = "cart"; save(); openCart();
 }
 function addPC(id) {
   const p = pc(id); if (!p || p.status !== "da") return;
+  track("warenkorb", id);
   if (!cart.some(c => c.id === id)) cart.push({ key: id, id, pc: true, name: "Gaming-PC", v: p.name, price: p.price, img: p.imgs[0] || "", glow: p.glow, q: 1 });
   step = "cart"; save(); openCart();
 }
@@ -155,6 +172,7 @@ function renderButtons() {
   }).render(box).catch(() => showMail("PayPal konnte nicht geladen werden. Schick mir die Bestellung einfach per E-Mail."));
 }
 function paid(r) {
+  track("bezahlt");
   const o = order, id = r?.purchase_units?.[0]?.payments?.captures?.[0]?.id || "";
   cart = []; pickup = false; save();
   $("cartCount").textContent = 0; $("cartCount").dataset.n = 0;
@@ -220,9 +238,9 @@ document.addEventListener("click", e => {
   else if (d.dec) { const i = +d.dec; cart[i].q--; if (cart[i].q < 1 || cart[i].pc) cart.splice(i, 1); save(); render(); }
   else if (t.id === "openCart") openCart();
   else if (t.id === "closeCart") close();
-  else if (t.id === "toCheckout") { step = "checkout"; render(); }
+  else if (t.id === "toCheckout") { step = "checkout"; render(); track("kasse"); }
   else if (t.id === "back") { if (step === "done" && order) { step = "checkout"; pickup = order.pickup; render(); fillBack(); } else { step = "cart"; render(); } }
-  else if (t.id === "placeOrder") place();
+  else if (t.id === "placeOrder") { track("bestellen"); place(); }
   else if (t.id === "copy") { const txt = $("ordTxt").textContent; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Bestellung kopiert"), () => toast("Bitte den Text markieren und kopieren")); }
   else if (t.id === "newOrder") { cart = []; pickup = false; order = null; save(); step = "cart"; render(); close(); }
 });

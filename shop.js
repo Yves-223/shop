@@ -10,8 +10,17 @@ const pc = id => OP.pcs.find(x => x.id === id);
 
 /* ---------- Besucherzählung (ohne Cookies, ohne Speicherung auf dem Gerät, keine IP) ---------- */
 const STAT_URL = "https://alyzkazssklxkkznjiyt.supabase.co/rest/v1/visits", STAT_KEY = "sb_publishable_HNvTs7LGNSmf8mk8bKcYwg_R0taYIQS";
+let NOTRACK = false;
+try {
+  const q = new URLSearchParams(location.search).get("notrack");
+  if (q === "1") localStorage.setItem("op-notrack", "1");
+  if (q === "0") localStorage.removeItem("op-notrack");
+  NOTRACK = localStorage.getItem("op-notrack") === "1";
+  if (q === "1" || q === "0") addEventListener("DOMContentLoaded", () => setTimeout(() => toast(q === "1" ? "Dieses Gerät wird nicht mehr gezählt" : "Dieses Gerät wird wieder gezählt"), 300));
+} catch (e) {}
 function track(ev, it) {
   try {
+    if (NOTRACK) return;
     if (navigator.doNotTrack === "1" || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
     let ref = "";
     try { const h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "").replace(/^l\.|^lm\.|^m\./, "") : ""; if (h && h !== location.hostname.replace(/^www\./, "")) ref = h.slice(0, 100); } catch (e) {}

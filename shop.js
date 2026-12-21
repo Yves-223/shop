@@ -205,7 +205,7 @@ document.addEventListener("click", e => {
     box.querySelector("[data-cnote]").textContent = d.color === OP.stockColor ? `${d.color} ist auf Lager und geht in 1–3 Werktagen raus.` : `${d.color} drucke ich nach deiner Bestellung, das dauert bis zu 2 Werktage länger.`;
   }
   else if (d.g) {
-    const m = $("gmain").querySelector("img");
+    const m = $("gmain").querySelector("img.fg") || $("gmain").querySelector("img"); const bl = $("gmain").querySelector("img.bl"); if (bl) bl.src = `/img/${d.g}-600.jpg`;
     m.src = `/img/${d.g}.jpg`; m.srcset = `/img/${d.g}-600.jpg 600w, /img/${d.g}.jpg 1200w`;
     t.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b === t));
   }

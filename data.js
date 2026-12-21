@@ -50,15 +50,15 @@ window.OP = {
      imgs: Bildnamen aus /img ohne .jpg, z. B. ["pc1","pc1-seite"]; leer lassen bis Fotos da sind
      fps: nur selbst gemessene Werte, z. B. [{g:"Fortnite",v:144}] */
   pcs: [
-    {id:"pc-2070-3800x", slug:"rtx-2070-ryzen-7-3800x", tier:"Mittelklasse", cond:"Refurbished", status:"da", price:799, glow:"#2997ff",
-     name:"RTX 2070 | Ryzen 7 3800X | 16 GB",
-     cpu:"AMD Ryzen 7 3800X, 8 Kerne", gpu:"MSI GeForce RTX 2070 Ventus, 8 GB", ram:"16 GB DDR4 Kingston Fury",
-     ssd:"512 GB NVMe SSD", board:"ASUS Prime B550M-A WiFi II", psu:"450 W", caseTxt:"Schwarz, 3 RGB-Lüfter",
-     sys:"Windows 11 installiert", extras:"WLAN und Bluetooth", imgs:[], fps:[]},
-    {id:"pc-5700x", slug:"ryzen-7-5700x-rtx-3060-ti", tier:"Pro", cond:"Refurbished", status:"bald", price:0, glow:"#bf5af2",
-     name:"Ryzen 7 5700X | RTX 3060 Ti oder besser",
-     cpu:"AMD Ryzen 7 5700X, 8 Kerne", gpu:"ab RTX 3060 Ti", ram:"16 GB DDR4",
-     ssd:"NVMe SSD", board:"ASUS Prime B550M-A WiFi II", psu:"Markennetzteil", caseTxt:"Montech HS02, weiß",
-     sys:"Windows 11 installiert", extras:"WLAN und Bluetooth", imgs:[], fps:[]}
+    {id:"pc-3060ti-3800x-weiss", slug:"rtx-3060-ti-ryzen-7-3800x-weiss", tier:"Mittelklasse", cond:"Refurbished", status:"da", price:849, glow:"#bf5af2",
+     name:"RTX 3060 Ti | Ryzen 7 3800X | 16 GB RGB", chips:["Ryzen 7 3800X","RTX 3060 Ti","16 GB RGB","500 GB SSD"],
+     cpu:"AMD Ryzen 7 3800X, 8 Kerne / 16 Threads, AMD Wraith Prism RGB-Kühler", gpu:"KFA2 GeForce RTX 3060 Ti 1-Click OC, 8 GB", ram:"16 GB DDR4-3200 Corsair Vengeance RGB Pro (2×8 GB)",
+     ssd:"500 GB SSD Samsung 850 EVO", board:"ASUS Prime B550M-A WiFi II", psu:"Gigabyte P650SS, 650 W, 80+ Silver", caseTxt:"Montech HS02, weiß, Panorama-Glas, 5 ARGB-Lüfter",
+     sys:"Windows 11 installiert", extras:"WLAN, Bluetooth, ARGB-Beleuchtung", imgs:["pc1-1","pc1-2","pc1-3","pc1-4"], fps:[]},
+    {id:"pc-rx580-3600-schwarz", slug:"rx-580-ryzen-5-3600", tier:"Einsteiger", cond:"Refurbished", status:"da", price:399, glow:"#ff453a",
+     name:"RX 580 | Ryzen 5 3600 | 16 GB", chips:["Ryzen 5 3600","RX 580 8 GB","16 GB","256 GB NVMe"],
+     cpu:"AMD Ryzen 5 3600, 6 Kerne / 12 Threads, AMD Wraith Stealth Kühler", gpu:"PowerColor Red Devil Radeon RX 580, 8 GB", ram:"16 GB DDR4 (2×8 GB)",
+     ssd:"256 GB NVMe SSD WD SN730", board:"ASRock A520M-HVS", psu:"be quiet! Straight Power E9, 450 W, 80+ Gold", caseTxt:"Aerocool Hive, schwarz, Glasseitenteil (Gehäuse neu, Schutzfolie noch drauf)",
+     sys:"Windows 11 installiert", extras:"Markennetzteil von be quiet!", imgs:["pc2-1","pc2-2","pc2-3","pc2-4","pc2-5","pc2-6"], fps:[]}
   ]
 };

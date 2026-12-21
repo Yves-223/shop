@@ -14,7 +14,7 @@ const exists = n => fs.existsSync(`img/${n}.jpg`);
 const img = (n, alt, sizes = "(max-width: 700px) 100vw, 600px", lazy = true, cls = "") =>
   `<img${cls ? ` class="${cls}"` : ""} src="/img/${n}.jpg" srcset="/img/${n}-600.jpg 600w, /img/${n}.jpg 1200w" sizes="${sizes}" width="1200" height="1200" alt="${esc(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ""}>`;
 const TOWER = `<svg class="tower" viewBox="0 0 120 160" fill="none" aria-hidden="true"><rect x="10" y="6" width="100" height="148" rx="10" stroke="#f5f5f7" stroke-opacity=".75" stroke-width="3"/><rect x="22" y="18" width="52" height="124" rx="5" fill="#fff" fill-opacity=".04" stroke="#f5f5f7" stroke-opacity=".22" stroke-width="2"/>${[40,80,120].map(y=>`<circle cx="92" cy="${y}" r="11" stroke="currentColor" stroke-width="3"/><circle cx="92" cy="${y}" r="3" fill="currentColor"/>`).join("")}<rect x="30" y="70" width="36" height="12" rx="3" fill="currentColor" fill-opacity=".8"/></svg>`;
-const pcVis = (p, sizes, lazy = true) => p.imgs.length ? img(p.imgs[0], p.name + " Gaming-PC", sizes, lazy) : `<div class="glow"></div>${TOWER}<span class="ph">Foto folgt</span>`;
+const pcVis = (p, sizes, lazy = true) => p.imgs.length ? `<img class="bl" src="/img/${p.imgs[0]}-600.jpg" alt="" aria-hidden="true" loading="lazy">` + img(p.imgs[0], p.name + " Gaming-PC", sizes, lazy, "fg") : `<div class="glow"></div>${TOWER}<span class="ph">Foto folgt</span>`;
 const order = { da: 0, bald: 1, weg: 2 };
 const PCS = OP.pcs.slice().sort((a, b) => order[a.status] - order[b.status]);
 const pcUrl = p => `/gaming-pcs/${p.slug}/`, itemUrl = p => `/zubehoer/${p.slug}/`;
@@ -93,7 +93,7 @@ const pcCard = p => `<article class="pc${p.status === "weg" ? " sold" : ""}" dat
     <span class="tags"><span>${esc(p.tier)}</span><span>${esc(p.cond)}</span>${p.status === "bald" ? "<span>Im Bau</span>" : ""}${p.status === "weg" ? "<span>Verkauft</span>" : ""}</span>
     ${pcVis(p, "(max-width: 620px) 100vw, 380px")}</a>
   <div class="b"><h3><a href="${pcUrl(p)}">${esc(p.name)}</a></h3>
-    <ul class="spec"><li>${esc(p.cpu)}</li><li>${esc(p.gpu)}</li><li>${esc(p.ram)}, ${esc(p.ssd)}</li></ul>
+    ${p.chips ? `<div class="chips"><span>${esc(p.chips[0])}</span><span class="gpu">${esc(p.chips[1])}</span><span>${esc(p.chips[2])}</span><span>${esc(p.chips[3])}</span></div>` : `<ul class="spec"><li>${esc(p.cpu)}</li><li>${esc(p.gpu)}</li><li>${esc(p.ram)}, ${esc(p.ssd)}</li></ul>`}
     <div class="f"><div class="price">${p.status === "da" ? eur0(p.price) + `<small>+ ${eur(OP.shipPC)} Versand oder Abholung</small>` : (p.status === "bald" ? "Bald da<small>Preis folgt</small>" : "Verkauft")}</div>
       <a class="btn small${p.status === "da" ? "" : " quiet"}" href="${pcUrl(p)}">Ansehen</a></div>
   </div></article>`;
@@ -149,7 +149,7 @@ write("/", head({ title: "Gaming-PCs kaufen – refurbished & getestet | OP Syst
   <ul class="checks"><li>Versand in 1–3 Werktagen</li><li>Mit Rechnung</li><li>14 Tage Widerruf</li></ul>
   <div class="stage" id="stage" aria-label="Aktuelle Gaming-PCs">
     ${slides.map((p, i) => `<a class="slide${i ? "" : " on"}" href="${pcUrl(p)}" style="--g:${p.glow}"${i ? ' aria-hidden="true" tabindex="-1"' : ""}>
-      ${p.imgs.length ? img(p.imgs[0], p.name, "(max-width: 1000px) 100vw, 980px", i > 0) : `<div class="glow"></div>${TOWER}<span class="ph">Foto folgt</span>`}
+      ${p.imgs.length ? `<img class="bl" src="/img/${p.imgs[0]}-600.jpg" alt="" aria-hidden="true">` + img(p.imgs[0], p.name, "(max-width: 1000px) 100vw, 980px", i > 0, "fg") : `<div class="glow"></div>${TOWER}<span class="ph">Foto folgt</span>`}
       <span class="cap"><b>${esc(p.name)}</b><span>${p.status === "da" ? eur0(p.price) : "Bald da"}</span></span></a>`).join("\n    ")}
   </div>
 </div></header>

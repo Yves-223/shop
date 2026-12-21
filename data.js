@@ -59,6 +59,6 @@ window.OP = {
      name:"RX 580 | Ryzen 5 3600 | 16 GB", chips:["Ryzen 5 3600","RX 580 8 GB","16 GB","256 GB NVMe"],
      cpu:"AMD Ryzen 5 3600, 6 Kerne / 12 Threads, AMD Wraith Stealth Kühler", gpu:"PowerColor Red Devil Radeon RX 580, 8 GB", ram:"16 GB DDR4 (2×8 GB)",
      ssd:"256 GB NVMe SSD WD SN730", board:"ASRock A520M-HVS", psu:"be quiet! Straight Power E9, 450 W, 80+ Gold", caseTxt:"Aerocool Hive, schwarz, Glasseitenteil (Gehäuse neu, Schutzfolie noch drauf)",
-     sys:"Windows 11 installiert", extras:"Markennetzteil von be quiet!", imgs:["pc2-1","pc2-2","pc2-3","pc2-4","pc2-5","pc2-6"], fps:[]}
+     sys:"Windows 11 installiert", extras:"Markennetzteil von be quiet!", imgs:["pc2-1","pc2-4","pc2-5"], fps:[]}
   ]
 };

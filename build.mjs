@@ -65,7 +65,7 @@ function nav(cur) {
 }
 const FOOT = `<footer class="site"><div class="wrap">
   <div><b>OP Systems</b><p>Gaming-PCs und Setup-Zubehör aus Delitzsch bei Leipzig.</p><p><a href="/gaming-pcs/">Gaming-PCs</a><br><a href="/zubehoer/">Zubehör</a><br><a href="/ratgeber/">Ratgeber</a><br><a href="/ratgeber/gaming-pc-leipzig/">Gaming-PC Leipzig</a></p></div>
-  <div><b>Kontakt</b><p><a href="mailto:${OP.mail}">${OP.mail}</a></p><p><a href="${OP.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="${OP.tiktok}" target="_blank" rel="noopener">TikTok</a></p><p>Kleinunternehmer nach § 19 UStG, daher ohne ausgewiesene Umsatzsteuer.</p></div>
+  <div><b>Kontakt</b><p><a href="mailto:${OP.mail}">${OP.mail}</a></p><p><a href="${OP.instagram}" target="_blank" rel="noopener">Instagram</a></p><p>Kleinunternehmer nach § 19 UStG, daher ohne ausgewiesene Umsatzsteuer.</p></div>
   <div><b>Rechtliches</b><p><a href="/rechtliches/#impressum">Impressum</a></p><p><a href="/rechtliches/#widerruf">Widerrufsbelehrung</a></p><p><a href="/rechtliches/#datenschutz">Datenschutzerklärung</a></p><p><a href="/rechtliches/#agb">AGB</a></p></div>
   <p class="legal">© ${new Date().getFullYear()} OP Systems, Inhaber Yves Gebert, Am Rödgener Anger 11, 04509 Delitzsch. Controller und AirPods auf den Fotos gehören nicht zum Lieferumfang.</p>
 </div></footer>
@@ -85,7 +85,7 @@ const ORG = { "@context": "https://schema.org", "@type": "ComputerStore", "@id":
   description: "Refurbished Gaming-PCs, in Delitzsch bei Leipzig gebaut und getestet. Versand deutschlandweit oder Abholung.",
   areaServed: ["Delitzsch", "Leipzig", "Halle (Saale)", "Bitterfeld-Wolfen", "Eilenburg", "Schkeuditz", "Sachsen", "Sachsen-Anhalt", "Deutschland"].map(n => ({ "@type": "Place", name: n })), url: SITE + "/", logo: SITE + "/icon-512.png", email: OP.mail,
   founder: "Yves Gebert", address: { "@type": "PostalAddress", streetAddress: "Am Rödgener Anger 11", postalCode: "04509", addressLocality: "Delitzsch", addressCountry: "DE" },
-  sameAs: [OP.instagram, OP.tiktok] };
+  sameAs: [OP.instagram] };
 const crumbs = list => ld({ "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: list.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + u })) });
 const shipping = (rate) => ({ "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: rate, currency: "EUR" },

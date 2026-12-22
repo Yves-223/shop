@@ -151,7 +151,7 @@ write("/", head({ title: "Gaming-PC kaufen bei Leipzig – gebraucht, refurbishe
 + nav("home") + `<main>
 <header class="hero"><div class="wrap">
   <h1>Gaming-PCs aus Delitzsch.<span>Fertig zum Spielen.</span></h1>
-  <p class="sub">Refurbished Gaming-PCs aus Delitzsch bei Leipzig. Gebaut, getestet und bereit für dein nächstes Match.</p>
+  <p class="sub">Gebraucht, refurbished und einzeln getestet – bei Leipzig gebaut und bereit für dein nächstes Match.</p>
   <div class="ctas"><a class="btn" href="/gaming-pcs/">Gaming-PCs ansehen</a><a href="/zubehoer/">Zubehör fürs Setup</a></div>
   <ul class="checks"><li>Versand in 1–3 Werktagen</li><li>Mit Rechnung</li><li>14 Tage Widerruf</li></ul>
   <div class="stage" id="stage" aria-label="Aktuelle Gaming-PCs">

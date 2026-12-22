@@ -149,7 +149,7 @@ write("/", head({ title: "Gaming-PC kaufen bei Leipzig – gebraucht, refurbishe
   url: "/", extra: ld(ORG) + ld({ "@context": "https://schema.org", "@type": "WebSite", name: "OP Systems", url: SITE + "/" }) + faqLd([Q.ship, Q.pay, Q.time, Q.used, Q.pla, Q.pick]) })
 + nav("home") + `<main>
 <header class="hero"><div class="wrap">
-  <h1>Dein Gaming-PC.<span>Fertig zum Spielen.</span></h1>
+  <h1>Gaming-PCs aus Delitzsch.<span>Fertig zum Spielen.</span></h1>
   <p class="sub">Refurbished Gaming-PCs aus Delitzsch bei Leipzig. Gebaut, getestet und bereit für dein nächstes Match.</p>
   <div class="ctas"><a class="btn" href="/gaming-pcs/">Gaming-PCs ansehen</a><a href="/zubehoer/">Zubehör fürs Setup</a></div>
   <ul class="checks"><li>Versand in 1–3 Werktagen</li><li>Mit Rechnung</li><li>14 Tage Widerruf</li></ul>
@@ -233,6 +233,17 @@ ${TRUST}${faq("Häufige Fragen.", [Q.ship, Q.pay, Q.used, Q.fix, Q.back, Q.pick,
 ` + FOOT);
 
 /* ---------- PC-Seiten ---------- */
+const GAMES = { Einsteiger: ["Fortnite", "Valorant", "CS2", "Minecraft", "Rocket League", "League of Legends"],
+  Mittelklasse: ["Fortnite", "Warzone", "GTA V", "EA FC", "Apex Legends", "CS2"], Pro: ["Cyberpunk 2077", "Battlefield", "Warzone", "Streaming nebenbei"] };
+const TIERTXT = { Einsteiger: "Online-Spiele und schnelle Shooter laufen flüssig in Full HD. Sehr anspruchsvolle neue Spiele laufen mit niedrigeren Einstellungen.",
+  Mittelklasse: "Auch neue, anspruchsvolle Spiele laufen flüssig in Full HD auf hohen Einstellungen. Bei Shootern reicht die Leistung für einen 144-Hz-Monitor.",
+  Pro: "Genug Reserven für WQHD, hohe Bildraten und Streaming nebenbei." };
+const GUIDE_FOR = { Einsteiger: ["gaming-pc-unter-500-euro", "Gaming-PC unter 500 €: Was bekommst du dafür?"], Mittelklasse: ["gaming-pc-fuer-fortnite", "Welcher Gaming-PC für Fortnite, Warzone & Co.?"], Pro: ["gaming-pc-fuer-fortnite", "Welcher Gaming-PC für Fortnite, Warzone & Co.?"] };
+const pcAbout = p => { const c = p.chips || [p.cpu, p.gpu, p.ram, p.ssd]; const g = GUIDE_FOR[p.tier] || GUIDE_FOR.Mittelklasse;
+  return `<h2 class="h3">Über diesen PC</h2>
+      <p class="about">Dieser ${esc(p.tier)}-Gaming-PC ist refurbished und in Delitzsch bei Leipzig gebaut: ${esc(c[0])}, ${esc(c[1])}, ${esc(c[2])} Arbeitsspeicher und ${esc(c[3])}. ${esc(TIERTXT[p.tier] || "")} Jedes Teil ist geprüft, der PC ist gereinigt und hat einen Stresstest bestanden. ${p.sys ? esc(p.sys) + "." : ""} Du kannst ihn kostenlos in Delitzsch abholen oder bekommst ihn sicher verpackt nach Hause.</p>
+      <p class="about"><b>Gut geeignet für:</b> ${(GAMES[p.tier] || GAMES.Mittelklasse).join(", ")}.</p>
+      <p class="fine">Mehr dazu: <a href="/ratgeber/${g[0]}/">${esc(g[1])}</a></p>`; };
 function pcDesc(p) { return `Gebrauchter Gaming-PC, refurbished und getestet: ${p.cpu}, ${p.gpu}, ${p.ram}, ${p.ssd}${p.board ? ", " + p.board : ""}${p.psu ? ", Netzteil " + p.psu : ""}${p.caseTxt ? ", Gehäuse " + p.caseTxt : ""}. ${p.sys || ""}. In Delitzsch bei Leipzig gebaut, mit Rechnung und 12 Monaten Gewährleistung. Versand deutschlandweit oder Abholung.`.replace(/\. \./g, "."); }
 for (const p of OP.pcs) {
   const url = pcUrl(p);
@@ -263,6 +274,7 @@ for (const p of OP.pcs) {
       <ul class="assure"><li>Versand in 1–3 Werktagen, sicher verpackt</li><li>Vor dem Versand getestet</li><li>Mit Rechnung · 12 Monate Gewährleistung (gebrauchte Ware)</li><li>14 Tage Widerrufsrecht</li></ul>`
       : p.status === "bald" ? `<p class="lead">Dieser PC ist gerade im Bau. Willst du ihn reservieren?</p><a class="btn wide" href="mailto:${OP.mail}?subject=${encodeURIComponent("Reservierung " + p.name)}">Per E-Mail reservieren</a>`
       : `<p class="lead">Dieser PC ist schon verkauft. Schau dir die <a href="/gaming-pcs/">aktuellen PCs</a> an.</p>`}
+      ${p.status !== "weg" ? pcAbout(p) : ""}
       <h2 class="h3">Ausstattung</h2>
       <dl class="specs">${spec.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
       ${p.fps.length ? `<h2 class="h3">Von mir gemessen, Full HD</h2><div class="fps">${p.fps.map(f => `<div><b>${esc(f.v)} FPS</b>${esc(f.g)}</div>`).join("")}</div>` : ""}

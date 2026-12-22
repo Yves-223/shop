@@ -364,3 +364,5 @@ form.co .mode label:has(input:checked){border-color:var(--blue);box-shadow:inset
 .article .more{line-height:2;padding-left:20px}
 .article{padding-bottom:80px}
 @media (max-width:700px){.guides{grid-template-columns:1fr}}
+.info .about{color:var(--mute);line-height:1.6;margin-top:10px}
+.info .about b{color:inherit}

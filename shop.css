@@ -44,7 +44,7 @@ nav.top .nl[aria-current=page]{opacity:1;font-weight:600}
 .cartbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 6px 0 12px;border:0;background:none;color:var(--ink);font:500 14px var(--font);cursor:pointer}
 .cartbtn b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--ink);color:#fff;font-size:12px;padding:0 6px}
 .cartbtn b[data-n="0"]{background:var(--line);color:var(--ink)}
-@media(max-width:640px){nav .nl{display:none}}
+@media(max-width:640px){nav.top .wrap{flex-wrap:wrap;height:auto;gap:4px 18px;padding-block:10px 8px}.logo{flex:1 0 60%}.cartbtn{order:2}nav.top .nl{order:3;font-size:14px;padding:6px 0}}
 
 /* Start: Hero mit leuchtender PC-Bühne */
 .hero{background:var(--black);color:#f5f5f7;text-align:center;overflow:hidden}
@@ -366,3 +366,8 @@ form.co .mode label:has(input:checked){border-color:var(--blue);box-shadow:inset
 @media (max-width:700px){.guides{grid-template-columns:1fr}}
 .info .about{color:var(--mute);line-height:1.6;margin-top:10px}
 .info .about b{color:inherit}
+.steps.steps3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px}
+.wform{display:grid;gap:14px;background:var(--paper);border-radius:20px;padding:24px;margin-top:32px}
+.wform label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.wform input,.wform select{font:inherit;font-weight:400;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--white,#fff);color:inherit}
+@media (max-width:700px){.steps.steps3{grid-template-columns:1fr}}

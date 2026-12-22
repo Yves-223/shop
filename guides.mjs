@@ -78,5 +78,82 @@ export default [
       ["Baust du auch PCs auf Wunsch?", "Schreib mir, was du spielen willst und welches Budget du hast. Dann sage ich dir, welcher PC passt."]
     ],
     cta: "Aktuelle PCs: {PC_CHEAP} und {PC_MID}"
+  },
+  {
+    slug: "gaming-pc-fuer-anfaenger",
+    title: "Gaming-PC für Anfänger: Das brauchst du wirklich",
+    seo: "Gaming-PC für Anfänger – was brauche ich wirklich? | OP Systems",
+    desc: "Dein erster Gaming-PC: Welche Teile wichtig sind, was du dazu brauchst (Monitor, Maus, Tastatur) und wie viel Geld sinnvoll ist. Einfach erklärt vom PC-Bauer.",
+    lead: "Der erste Gaming-PC wirkt kompliziert: Prozessor, Grafikkarte, RAM, SSD. Hier steht in einfachen Worten, worauf es ankommt und was du am Ende wirklich brauchst.",
+    sections: [
+      ["Die wichtigsten Teile in einem Satz", "Die Grafikkarte macht die Bilder, der Prozessor rechnet die Spiellogik, der Arbeitsspeicher (RAM) hält das Spiel bereit und die SSD speichert Windows und deine Spiele. Für die meisten Spiele ist die Grafikkarte das wichtigste Teil."],
+      ["Was du zusätzlich brauchst", "Einen Monitor, eine Maus, eine Tastatur und ein Headset. Ein Monitor mit 144 Hz macht Shooter deutlich flüssiger. Den PC schließt du per LAN-Kabel oder WLAN ans Internet an."],
+      ["Wie viel Geld ist sinnvoll?", "Für Fortnite, Valorant und Minecraft reicht ein Einsteiger-PC um 400 €. Für neue Spiele auf hohen Einstellungen solltest du mit 700 bis 900 € rechnen. Teurer lohnt sich erst für WQHD oder Streaming."],
+      ["Fertig-PC oder selbst bauen?", "Selbst bauen macht Spaß, kostet aber Zeit, und bei einem Fehler suchst du lange. Ein geprüfter Fertig-PC ist sofort spielbereit, Windows ist installiert und du hast eine Rechnung mit Gewährleistung."],
+      ["Später aufrüsten", "Achte auf ein gutes Netzteil und 16 GB RAM. Dann kannst du später einfach eine stärkere Grafikkarte einbauen, statt einen neuen PC zu kaufen."]
+    ],
+    check: ["Grafikkarte zuerst ansehen", "16 GB RAM, SSD", "Monitor mit 144 Hz für Shooter", "Windows schon installiert", "Rechnung und Gewährleistung"],
+    faq: [
+      ["Ist ein Gaming-PC schwer einzurichten?", "Nein. Bei OP Systems ist Windows installiert. Du steckst Monitor, Maus, Tastatur und Strom an und kannst loslegen."],
+      ["Welcher PC ist für Kinder und Jugendliche gut?", "Für Fortnite, Minecraft und Roblox reicht ein Einsteiger-PC. Er ist günstig und lässt sich später aufrüsten."]
+    ],
+    cta: "Ein guter Start: {PC_CHEAP}"
+  },
+  {
+    slug: "grafikkarte-rx-580-oder-rtx-3060-ti",
+    title: "RX 580, GTX 1660 oder RTX 3060 Ti: Welche Grafikkarte reicht?",
+    seo: "RX 580 vs. RTX 3060 Ti – welche Grafikkarte reicht zum Zocken? | OP Systems",
+    desc: "RX 580, GTX 1660 oder RTX 3060 Ti im Vergleich: Für welche Spiele reicht welche Grafikkarte, und wann lohnt sich der Aufpreis? Ehrlicher Überblick.",
+    lead: "Die Grafikkarte entscheidet am meisten über Preis und Leistung eines Gaming-PCs. Drei beliebte Karten im Vergleich – ohne Fachchinesisch.",
+    sections: [
+      ["Radeon RX 580 (8 GB)", "Die günstige Einsteigerkarte. Fortnite, Valorant, CS2, Minecraft und Rocket League laufen flüssig in Full HD. Neue Spiele laufen auf niedrigen bis mittleren Einstellungen. Die 8 GB Speicher helfen, dass auch größere Spiele noch starten."],
+      ["GeForce GTX 1660 (Super)", "Etwas schneller als die RX 580 und sparsamer. Ebenfalls eine Einsteigerkarte für Full HD, mit etwas mehr Reserven bei neuen Spielen."],
+      ["GeForce RTX 3060 Ti (8 GB)", "Eine ganz andere Liga: deutlich schneller als die beiden anderen Karten. Neue Spiele wie Warzone oder GTA V laufen auf hohen Einstellungen in Full HD, auch WQHD ist möglich. Dazu kommen DLSS und Raytracing."],
+      ["Wann lohnt sich der Aufpreis?", "Spielst du vor allem Online-Shooter und Minecraft, reicht die günstige Karte. Willst du neue Spiele schön und flüssig spielen oder einen 144-Hz-Monitor ausnutzen, lohnt sich die RTX 3060 Ti."]
+    ],
+    check: ["Online-Shooter: RX 580 reicht", "Etwas mehr Reserve: GTX 1660", "Neue Spiele hoch: RTX 3060 Ti", "Immer auf 8 GB Speicher achten"],
+    faq: [
+      ["Ist eine gebrauchte Grafikkarte riskant?", "Nicht, wenn sie geprüft ist. Ich teste jede Karte unter Last, bevor sie verbaut wird."],
+      ["Kann ich die Grafikkarte später tauschen?", "Ja, mit einem passenden Netzteil ist das in wenigen Minuten erledigt."]
+    ],
+    cta: "Beide Klassen im Shop: {PC_CHEAP} oder {PC_MID}"
+  },
+  {
+    slug: "pc-aufruesten-oder-neu-kaufen",
+    title: "Alten PC aufrüsten oder neuen Gaming-PC kaufen?",
+    seo: "PC aufrüsten oder neuen Gaming-PC kaufen? Entscheidungshilfe | OP Systems",
+    desc: "Lohnt sich das Aufrüsten deines alten PCs oder ist ein neuer (gebrauchter) Gaming-PC günstiger? Entscheidungshilfe mit Beispielen vom PC-Bauer aus Delitzsch.",
+    lead: "Ein neuer Gaming-PC ist nicht immer nötig. Manchmal reicht eine neue Grafikkarte. Manchmal ist Aufrüsten aber teurer als ein fertiger PC. So findest du es heraus.",
+    sections: [
+      ["Aufrüsten lohnt sich, wenn …", "dein PC einen Prozessor mit mindestens 6 Kernen hat (zum Beispiel Ryzen 5 2600 oder Intel i5 der 8. Generation), 16 GB RAM, eine SSD und ein ordentliches Netzteil. Dann bringt eine neue Grafikkarte am meisten."],
+      ["Neu kaufen lohnt sich, wenn …", "der Prozessor nur 4 Kerne hat, nur 8 GB RAM verbaut sind, Windows auf einer Festplatte läuft oder das Netzteil ein No-Name-Modell ist. Dann musst du fast alles tauschen, und ein fertiger PC ist günstiger."],
+      ["Den alten PC verkaufen", "Dein alter PC ist meist noch Geld wert. Der Verkauf senkt den Preis für den neuen PC deutlich."],
+      ["Ehrliche Beratung", "Schreib mir, was in deinem PC steckt (Prozessor, Grafikkarte, RAM, Netzteil). Ich sage dir, ob sich Aufrüsten lohnt oder ein anderer PC besser passt."]
+    ],
+    check: ["6 Kerne oder mehr: Aufrüsten möglich", "Nur 8 GB RAM: eher neu", "Keine SSD: eher neu", "No-Name-Netzteil: eher neu"],
+    faq: [
+      ["Was bringt am meisten mehr FPS?", "Fast immer die Grafikkarte, solange der Prozessor nicht zu alt ist."],
+      ["Rüstest du auch meinen PC auf?", "Aufrüsten biete ich aktuell nicht als Service an. Ich sage dir aber gern, ob es sich lohnt."]
+    ],
+    cta: "Lieber gleich einen fertigen PC? {PC_MID}"
+  },
+  {
+    slug: "gaming-pc-als-geschenk",
+    title: "Gaming-PC als Geschenk: Darauf solltest du achten",
+    seo: "Gaming-PC verschenken – Tipps für Eltern & Partner | OP Systems",
+    desc: "Du willst einen Gaming-PC verschenken, kennst dich aber nicht aus? So findest du den richtigen PC für Geburtstag oder Weihnachten – mit Rechnung und Widerrufsrecht.",
+    lead: "Einen Gaming-PC zu verschenken ist schwierig, wenn man sich mit Technik nicht auskennt. Mit diesen Fragen findest du trotzdem den richtigen.",
+    sections: [
+      ["Frag, was gespielt wird", "Das ist die wichtigste Frage. Fortnite, Minecraft, Roblox oder Valorant brauchen keinen teuren PC. Bei Warzone, GTA oder neuen Spielen lohnt sich die Mittelklasse."],
+      ["Ist ein Monitor da?", "Ein PC braucht Monitor, Maus, Tastatur und Headset. Ist davon nichts vorhanden, plane etwa 150 bis 250 € zusätzlich ein."],
+      ["Spielbereit verschenken", "Achte darauf, dass Windows installiert ist. Dann muss der Beschenkte nur noch einstecken und kann sofort spielen."],
+      ["Sicherheit beim Kauf", "Kauf bei einem Händler mit Rechnung, Gewährleistung und Widerrufsrecht. Passt etwas nicht, kannst du den PC innerhalb von 14 Tagen zurückgeben."]
+    ],
+    check: ["Welche Spiele werden gespielt?", "Monitor, Maus, Tastatur vorhanden?", "Windows installiert", "Rechnung und 14 Tage Widerruf"],
+    faq: [
+      ["Kann ich den PC selbst abholen?", "Ja, kostenlos in Delitzsch bei Leipzig nach Absprache."],
+      ["Hilfst du bei der Auswahl?", "Ja. Schreib mir, wer beschenkt wird und was gespielt wird, dann schlage ich dir einen PC vor."]
+    ],
+    cta: "Beliebt als Geschenk: {PC_CHEAP}"
   }
 ];

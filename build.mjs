@@ -58,6 +58,7 @@ function nav(cur) {
   <a class="logo" href="/">OP Systems</a>
   ${a("/gaming-pcs/", "Gaming-PCs", "pcs")}
   ${a("/zubehoer/", "Zubehör", "acc")}
+  ${a("/wunsch-pc/", "Wunsch-PC", "wunsch")}
   ${a("/ratgeber/", "Ratgeber", "rat")}
   <button class="cartbtn" id="openCart" aria-label="Warenkorb öffnen">${CART}<b id="cartCount" data-n="0">0</b></button>
 </div></nav>
@@ -207,6 +208,7 @@ write("/gaming-pcs/", head({ title: "Gebrauchte Gaming-PCs kaufen – refurbishe
   <div class="seg filter" role="group" aria-label="Nach Klasse filtern"><button aria-pressed="true" data-f="alle">Alle</button><button aria-pressed="false" data-f="Einsteiger">Einsteiger</button><button aria-pressed="false" data-f="Mittelklasse">Mittelklasse</button><button aria-pressed="false" data-f="Pro">Pro</button></div>
   <div class="pcgrid" id="pcGrid">${PCS.map(pcCard).join("\n")}</div>
   <p class="lead empty-tier" id="emptyTier" hidden>Gerade ist kein PC in dieser Klasse fertig. Schreib mir an <a href="mailto:${OP.mail}">${OP.mail}</a>, dann baue ich dir einen.</p>
+  <div class="ctabox" style="margin-top:28px"><p><b>Nichts Passendes dabei?</b> Ich stelle dir einen PC nach deinem Budget zusammen.</p><a class="btn" href="/wunsch-pc/">Wunsch-PC anfragen</a></div>
 </div></section>
 
 <section class="sec paper" id="klassen"><div class="wrap">
@@ -387,14 +389,44 @@ for (const g of GUIDES) {
 ` + FOOT);
 }
 
+/* ---------- Wunsch-PC ---------- */
+const WQ = [["Was kostet ein Wunsch-PC?", "Das hängt von deinem Budget ab. Sinnvoll sind etwa 400 € für Online-Spiele in Full HD und 700 bis 900 € für neue Spiele auf hohen Einstellungen."],
+  ["Wie lange dauert es?", "Meist 1 bis 2 Wochen, je nachdem, welche Teile gerade da sind. Du bekommst vorher ein Angebot mit allen Teilen und dem Preis."],
+  ["Muss ich etwas anzahlen?", "Nein. Du bezahlst erst, wenn dir das Angebot gefällt, ganz normal über den Shop mit PayPal."],
+  ["Bekomme ich eine Rechnung?", "Ja, mit 12 Monaten Gewährleistung und 14 Tagen Widerrufsrecht beim Online-Kauf."]];
+write("/wunsch-pc/", head({ title: "Gaming-PC zusammenstellen lassen – nach deinem Budget | OP Systems",
+  desc: "Lass dir deinen Gaming-PC zusammenstellen: Budget und Spiele angeben, Angebot bekommen, geprüft und mit Rechnung. Aus Delitzsch bei Leipzig, Abholung oder Versand.",
+  url: "/wunsch-pc/", extra: crumbs([["Start", "/"], ["Wunsch-PC", "/wunsch-pc/"]]) + faqLd(WQ) })
++ nav("wunsch") + `<main class="article"><div class="wrap">
+  <nav class="crumbs" aria-label="Brotkrümel"><a href="/">Start</a><span>›</span><span aria-current="page">Wunsch-PC</span></nav>
+  <h1>Gaming-PC zusammenstellen lassen.</h1>
+  <p class="lead">Sag mir dein Budget und was du spielst. Ich stelle dir einen passenden PC zusammen, baue ihn in Delitzsch und teste ihn, bevor er zu dir geht.</p>
+  <ol class="steps steps3"><li><b>Anfrage schicken</b><p>Budget und Spiele angeben. Dauert eine Minute.</p></li><li><b>Angebot bekommen</b><p>Ich schicke dir alle Teile mit Preis. Unverbindlich.</p></li><li><b>Bauen und testen</b><p>Nach deinem OK baue ich den PC und mache einen Stresstest.</p></li></ol>
+  <form id="wunschForm" class="wform">
+    <label>Budget<select name="budget" required><option>bis 400 €</option><option>400–600 €</option><option selected>600–800 €</option><option>800–1.000 €</option><option>über 1.000 €</option></select></label>
+    <label>Was spielst du?<input name="spiele" required placeholder="z. B. Fortnite, Warzone, GTA"></label>
+    <label>Monitor<select name="monitor"><option>Full HD, 60 Hz</option><option selected>Full HD, 144 Hz</option><option>WQHD</option><option>Weiß ich nicht</option></select></label>
+    <label>Farbe und Wünsche<input name="wunsch" placeholder="z. B. weißes Gehäuse, RGB, leise"></label>
+    <label>Lieferung<select name="lieferung"><option>Versand</option><option>Abholung in Delitzsch</option></select></label>
+    <label>Dein Name<input name="name" required autocomplete="name"></label>
+    <button class="btn wide" type="submit">Anfrage per E-Mail senden</button>
+    <p class="fine">Öffnet dein E-Mail-Programm mit der fertigen Anfrage. Kostenlos und unverbindlich.</p>
+  </form>
+  <h2>Häufige Fragen</h2>
+  ${WQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
+  <div class="ctabox"><p>Lieber sofort einen fertigen PC?</p><a class="btn" href="/gaming-pcs/">Gaming-PCs ansehen</a></div>
+</div></main>
+` + FOOT);
+
 /* ---------- 404, Weiterleitungen, Sitemap ---------- */
 fs.writeFileSync("404.html", head({ title: "Seite nicht gefunden | OP Systems", desc: "Diese Seite gibt es nicht.", url: "/404.html", noindex: true }) + nav("") +
   `<main><header class="pagehead"><div class="wrap"><h1>Diese Seite gibt es nicht.</h1><p class="lead">Vielleicht ist der PC schon verkauft. Hier geht es weiter:</p><div class="ctas left"><a class="btn" href="/gaming-pcs/">Gaming-PCs ansehen</a><a href="/zubehoer/">Zubehör</a></div></div></header><div style="height:120px"></div></main>` + FOOT);
 const redirect = to => `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=${to}"><link rel="canonical" href="${SITE}${to}"><meta name="robots" content="noindex"><title>Weiterleitung</title></head><body><a href="${to}">Weiter</a></body></html>`;
 fs.writeFileSync("pcs.html", redirect("/gaming-pcs/"));
 fs.writeFileSync("rechtliches.html", redirect("/rechtliches/"));
-const urls = ["/", "/gaming-pcs/", "/zubehoer/", ...OP.items.map(itemUrl), ...OP.pcs.filter(p => p.status !== "weg").map(pcUrl), "/ratgeber/", ...GUIDES.map(guideUrl), "/rechtliches/"];
-fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+const urls = ["/", "/gaming-pcs/", "/zubehoer/", ...OP.items.map(itemUrl), ...OP.pcs.filter(p => p.status !== "weg").map(pcUrl), "/wunsch-pc/", "/ratgeber/", ...GUIDES.map(guideUrl), "/rechtliches/"];
+const IMGS = {}; OP.pcs.filter(p => p.status !== "weg").forEach(p => IMGS[pcUrl(p)] = p.imgs); OP.items.forEach(p => IMGS[itemUrl(p)] = p.imgs);
+fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod>${(IMGS[u] || []).map(n => `<image:image><image:loc>${SITE}/img/${n}.jpg</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log("gebaut:", urls.length, "Seiten im Sitemap");
 
@@ -413,16 +445,23 @@ ${f.imgs.slice(1, 10).map(n => `    <g:additional_image_link>${SITE}/img/${n}.jp
     <g:brand>OP Systems</g:brand>
     <g:identifier_exists>no</g:identifier_exists>
     <g:google_product_category>${x(f.cat)}</g:google_product_category>
-    <g:product_type>${x(f.type)}</g:product_type>${f.color ? `\n    <g:color>${x(f.color)}</g:color>` : ""}
+    <g:product_type>${x(f.type)}</g:product_type>${f.color ? `\n    <g:color>${x(f.color)}</g:color>` : ""}${f.group ? `\n    <g:item_group_id>${x(f.group)}</g:item_group_id>` : ""}
+${(f.hl || []).slice(0, 10).map(h => `    <g:product_highlight>${x(h)}</g:product_highlight>`).join("\n")}
+${(f.det || []).map(([a, v]) => `    <g:product_detail><g:section_name>Ausstattung</g:section_name><g:attribute_name>${x(a)}</g:attribute_name><g:attribute_value>${x(v)}</g:attribute_value></g:product_detail>`).join("\n")}
+    <g:custom_label_0>${x(f.label || "")}</g:custom_label_0>
     <g:shipping><g:country>DE</g:country><g:service>Paket</g:service><g:price>${f.ship.toFixed(2)} EUR</g:price></g:shipping>
   </item>`;
+const pcTitle = p => { const c = p.chips || [p.cpu, p.gpu, p.ram, p.ssd]; const col = p.caseTxt && /weiß/i.test(p.caseTxt) ? "weiß" : "schwarz";
+  return `Gaming PC ${c[0]} ${c[1]} ${c[2]} RAM ${c[3]}${p.sys && /Windows 11/.test(p.sys) ? " Windows 11" : ""} – refurbished, ${col}`.slice(0, 150); };
 const feed = [
-  ...OP.pcs.filter(p => p.status === "da" && p.imgs.length).map(p => ({ id: p.id, title: `Gaming-PC ${p.chips ? p.chips.join(" | ") : p.name} – refurbished`, desc: pcDesc(p), url: pcUrl(p), imgs: p.imgs,
+  ...OP.pcs.filter(p => p.status === "da" && p.imgs.length).map(p => ({ id: p.id, title: pcTitle(p), desc: pcDesc(p), url: pcUrl(p), imgs: p.imgs,
     avail: "in_stock", price: p.price, cond: "refurbished", cat: "Electronics > Computers > Desktop Computers", type: "Gaming-PCs > " + p.tier,
-    color: p.caseTxt && /weiß/i.test(p.caseTxt) ? "Weiß" : "Schwarz", ship: OP.shipPC })),
-  ...OP.items.map(p => ({ id: p.id, title: p.seo, desc: p.long.join(" ") + " " + p.bullets.join(". ") + ".", url: itemUrl(p), imgs: p.imgs,
-    avail: "in_stock", price: p.price, cond: "new", cat: "Electronics > Video Game Console Accessories", type: "Zubehör > Halterungen",
-    color: "", ship: p.price >= OP.freeFrom ? 0 : OP.ship }))
+    color: p.caseTxt && /weiß/i.test(p.caseTxt) ? "Weiß" : "Schwarz", ship: OP.shipPC, label: p.tier,
+    hl: ["Einzeln geprüft und mit Stresstest getestet", "Windows 11 installiert, sofort spielbereit", `Gut für ${(GAMES[p.tier] || GAMES.Mittelklasse).slice(0, 4).join(", ")}`, "Rechnung und 12 Monate Gewährleistung", "Kostenlose Abholung in Delitzsch bei Leipzig", "Versand in 1–3 Werktagen, sicher verpackt"],
+    det: [["Prozessor", p.cpu], ["Grafikkarte", p.gpu], ["Arbeitsspeicher", p.ram], ["SSD", p.ssd], ["Mainboard", p.board], ["Netzteil", p.psu], ["Gehäuse", p.caseTxt]].filter(r => r[1]) })),
+  ...OP.items.flatMap(p => OP.colors.map(c => ({ id: `${p.id}-${c.n.toLowerCase().replace("ß", "ss")}`, group: p.id, title: `${p.seo}, ${c.n} – 3D-Druck`, desc: p.long.join(" ") + " " + p.bullets.join(". ") + ".",
+    url: itemUrl(p) + "?farbe=" + encodeURIComponent(c.n), imgs: p.imgs, avail: "in_stock", price: p.price, cond: "new", cat: "Electronics > Video Game Console Accessories", type: "Zubehör > Halterungen",
+    color: c.n, ship: p.price >= OP.freeFrom ? 0 : OP.ship, label: "Zubehör", hl: p.bullets })))
 ];
 fs.writeFileSync("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">

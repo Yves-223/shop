@@ -139,7 +139,7 @@ function loadPayPal() {
   if (sdk) return sdk;
   sdk = new Promise((ok, fail) => {
     const s = document.createElement("script");
-    s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(OP.paypalClientId)}&currency=EUR&intent=capture&commit=true&locale=de_DE&components=buttons`;
+    s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(OP.paypalClientId)}&currency=EUR&intent=capture&commit=true&locale=de_DE&components=buttons&enable-funding=paylater`;
     s.onload = () => window.paypal ? ok() : fail(); s.onerror = fail;
     setTimeout(fail, 15000);
     document.head.appendChild(s);
@@ -284,4 +284,17 @@ if (box) {
 }
 
 render();
+})();
+
+/* Farbe aus Link vorauswählen (?farbe=Rot) */
+try { const f = new URLSearchParams(location.search).get("farbe"); if (f) { const b = document.querySelector(`.swatches [data-color="${CSS.escape(f)}"]`); if (b) b.click(); } } catch (e) {}
+
+/* Wunsch-PC-Anfrage per E-Mail */
+(function () {
+  const f = document.getElementById("wunschForm"); if (!f) return;
+  f.addEventListener("submit", e => {
+    e.preventDefault(); const d = new FormData(f);
+    const body = `Hallo Yves,\n\nich suche einen Gaming-PC.\n\nBudget: ${d.get("budget")}\nSpiele: ${d.get("spiele")}\nMonitor: ${d.get("monitor")}\nFarbe/Wünsche: ${d.get("wunsch") || "-"}\nLieferung: ${d.get("lieferung")}\n\nName: ${d.get("name")}\n`;
+    location.href = `mailto:${OP.mail}?subject=${encodeURIComponent("Wunsch-PC Anfrage – " + d.get("budget"))}&body=${encodeURIComponent(body)}`;
+  });
 })();

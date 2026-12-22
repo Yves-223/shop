@@ -1,9 +1,11 @@
 // OP Systems – erzeugt alle Seiten aus data.js.  Aufruf: node build.mjs
+import GUIDES from "./guides.mjs";
 import fs from "fs"; import vm from "vm"; import crypto from "crypto"; import path from "path";
 
 const ctx = { window: {} }; vm.runInNewContext(fs.readFileSync("data.js", "utf8"), ctx);
 const OP = ctx.window.OP;
 const SITE = OP.site;
+const today = new Date().toISOString().slice(0, 10);
 const hash = f => crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex").slice(0, 8);
 const V = { css: hash("shop.css"), js: hash("shop.js"), data: hash("data.js") };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -56,13 +58,13 @@ function nav(cur) {
   <a class="logo" href="/">OP Systems</a>
   ${a("/gaming-pcs/", "Gaming-PCs", "pcs")}
   ${a("/zubehoer/", "Zubehör", "acc")}
-  ${a("/#faq", "Fragen", "faq")}
+  ${a("/ratgeber/", "Ratgeber", "rat")}
   <button class="cartbtn" id="openCart" aria-label="Warenkorb öffnen">${CART}<b id="cartCount" data-n="0">0</b></button>
 </div></nav>
 `;
 }
 const FOOT = `<footer class="site"><div class="wrap">
-  <div><b>OP Systems</b><p>Gaming-PCs und Setup-Zubehör aus Delitzsch bei Leipzig.</p><p><a href="/gaming-pcs/">Gaming-PCs</a><br><a href="/zubehoer/">Zubehör</a></p></div>
+  <div><b>OP Systems</b><p>Gaming-PCs und Setup-Zubehör aus Delitzsch bei Leipzig.</p><p><a href="/gaming-pcs/">Gaming-PCs</a><br><a href="/zubehoer/">Zubehör</a><br><a href="/ratgeber/">Ratgeber</a><br><a href="/ratgeber/gaming-pc-leipzig/">Gaming-PC Leipzig</a></p></div>
   <div><b>Kontakt</b><p><a href="mailto:${OP.mail}">${OP.mail}</a></p><p><a href="${OP.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="${OP.tiktok}" target="_blank" rel="noopener">TikTok</a></p><p>Kleinunternehmer nach § 19 UStG, daher ohne ausgewiesene Umsatzsteuer.</p></div>
   <div><b>Rechtliches</b><p><a href="/rechtliches/#impressum">Impressum</a></p><p><a href="/rechtliches/#widerruf">Widerrufsbelehrung</a></p><p><a href="/rechtliches/#datenschutz">Datenschutzerklärung</a></p><p><a href="/rechtliches/#agb">AGB</a></p></div>
   <p class="legal">© ${new Date().getFullYear()} OP Systems, Inhaber Yves Gebert, Am Rödgener Anger 11, 04509 Delitzsch. Controller und AirPods auf den Fotos gehören nicht zum Lieferumfang.</p>
@@ -175,6 +177,8 @@ ${TRUST}
   <p>Ich bin Yves und baue die PCs selbst in Delitzsch. Ich prüfe die Teile, verlege die Kabel ordentlich und teste das fertige System, bevor es zu dir geht. Bei Fragen erreichst du mich direkt, ohne Hotline.</p>
   <div class="ctas"><a class="btn quiet" href="${OP.instagram}" target="_blank" rel="noopener">Neue Builds auf Instagram</a><a href="mailto:${OP.mail}">${OP.mail}</a></div>
 </div></div></section>
+
+<section class="sec"><div class="wrap"><div class="head"><div><h2 class="h2">Ratgeber.</h2><p class="lead">Bevor du kaufst: ehrliche Tipps vom PC-Bauer.</p></div><a href="/ratgeber/">Alle Ratgeber</a></div><div class="guides">${GUIDES.map(g => `<a class="guide" href="/ratgeber/${g.slug}/"><b>${esc(g.title)}</b><span>${esc(g.desc)}</span></a>`).join("")}</div></div></section>
 
 <section class="sec local"><div class="wrap">
   <h2 class="h2">Gaming-PC kaufen in Leipzig und Umgebung.</h2>
@@ -335,14 +339,49 @@ ${fs.readFileSync("partials/legal.html", "utf8").replace(OP.paypalClientId ? /<!
 </div></main>
 ` + FOOT);
 
+/* ---------- Ratgeber ---------- */
+const guideUrl = g => `/ratgeber/${g.slug}/`;
+const live = PCS.filter(p => p.status === "da");
+const cheap = live.slice().sort((a, b) => a.price - b.price)[0], mid = live.slice().sort((a, b) => b.price - a.price)[0];
+const pcLink = p => p ? `<a href="${pcUrl(p)}">${esc(p.name)} für ${eur0(p.price)}</a>` : `<a href="/gaming-pcs/">aktuelle Gaming-PCs</a>`;
+const fillCta = t => esc(t).replace("{PC_CHEAP}", pcLink(cheap)).replace("{PC_MID}", pcLink(mid));
+write("/ratgeber/", head({ title: "Ratgeber Gaming-PC: Kaufen, Hardware, Budget | OP Systems",
+  desc: "Ratgeber zum Gaming-PC: gebraucht kaufen, Gaming-PC unter 500 €, der richtige PC für Fortnite und Warzone, Gaming-PC in Leipzig. Von OP Systems aus Delitzsch.",
+  url: "/ratgeber/", extra: crumbs([["Start", "/"], ["Ratgeber", "/ratgeber/"]]) })
++ nav("rat") + `<main>
+<header class="pagehead"><div class="wrap"><h1>Ratgeber.</h1><p class="lead">Ehrliche Tipps vom PC-Bauer: worauf du achten solltest und welcher PC zu dir passt.</p></div></header>
+<section class="sec"><div class="wrap"><div class="guides">${GUIDES.map(g => `<a class="guide" href="${guideUrl(g)}"><b>${esc(g.title)}</b><span>${esc(g.desc)}</span></a>`).join("")}</div></div></section>
+</main>
+` + FOOT);
+for (const g of GUIDES) {
+  const url = guideUrl(g);
+  const jl = crumbs([["Start", "/"], ["Ratgeber", "/ratgeber/"], [g.title, url]]) + faqLd(g.faq)
+    + ld({ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.desc, inLanguage: "de-DE", mainEntityOfPage: SITE + url,
+      author: { "@type": "Person", name: "Yves Gebert" }, publisher: { "@type": "Organization", name: "OP Systems", logo: { "@type": "ImageObject", url: SITE + "/icon-512.png" } }, datePublished: "2026-12-22", dateModified: today });
+  const more = GUIDES.filter(x => x !== g);
+  write(url, head({ title: g.seo, desc: g.desc, url, type: "article", extra: jl })
+  + nav("rat") + `<main class="article"><div class="wrap">
+  <nav class="crumbs" aria-label="Brotkrümel"><a href="/">Start</a><span>›</span><a href="/ratgeber/">Ratgeber</a><span>›</span><span aria-current="page">${esc(g.title)}</span></nav>
+  <h1>${esc(g.title)}</h1>
+  <p class="lead">${esc(g.lead)}</p>
+  ${g.sections.map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("\n  ")}
+  <div class="checkbox"><h2>Kurz-Checkliste</h2><ul>${g.check.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>
+  <h2>Häufige Fragen</h2>
+  ${g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
+  <div class="ctabox"><p>${fillCta(g.cta)}</p><a class="btn" href="/gaming-pcs/">Alle Gaming-PCs ansehen</a></div>
+  <h2>Weitere Ratgeber</h2>
+  <ul class="more">${more.map(x => `<li><a href="${guideUrl(x)}">${esc(x.title)}</a></li>`).join("")}</ul>
+</div></main>
+` + FOOT);
+}
+
 /* ---------- 404, Weiterleitungen, Sitemap ---------- */
 fs.writeFileSync("404.html", head({ title: "Seite nicht gefunden | OP Systems", desc: "Diese Seite gibt es nicht.", url: "/404.html", noindex: true }) + nav("") +
   `<main><header class="pagehead"><div class="wrap"><h1>Diese Seite gibt es nicht.</h1><p class="lead">Vielleicht ist der PC schon verkauft. Hier geht es weiter:</p><div class="ctas left"><a class="btn" href="/gaming-pcs/">Gaming-PCs ansehen</a><a href="/zubehoer/">Zubehör</a></div></div></header><div style="height:120px"></div></main>` + FOOT);
 const redirect = to => `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=${to}"><link rel="canonical" href="${SITE}${to}"><meta name="robots" content="noindex"><title>Weiterleitung</title></head><body><a href="${to}">Weiter</a></body></html>`;
 fs.writeFileSync("pcs.html", redirect("/gaming-pcs/"));
 fs.writeFileSync("rechtliches.html", redirect("/rechtliches/"));
-const today = new Date().toISOString().slice(0, 10);
-const urls = ["/", "/gaming-pcs/", "/zubehoer/", ...OP.items.map(itemUrl), ...OP.pcs.filter(p => p.status !== "weg").map(pcUrl), "/rechtliches/"];
+const urls = ["/", "/gaming-pcs/", "/zubehoer/", ...OP.items.map(itemUrl), ...OP.pcs.filter(p => p.status !== "weg").map(pcUrl), "/ratgeber/", ...GUIDES.map(guideUrl), "/rechtliches/"];
 fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log("gebaut:", urls.length, "Seiten im Sitemap");

@@ -21,6 +21,7 @@ try {
 function track(ev, it) {
   try {
     if (NOTRACK) return;
+    if (navigator.webdriver || /bot|crawl|spider|slurp|google|bing|lighthouse|headless|inspection|preview|facebookexternalhit|whatsapp/i.test(navigator.userAgent)) return;
     if (navigator.doNotTrack === "1" || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
     let ref = "";
     try { const h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "").replace(/^l\.|^lm\.|^m\./, "") : ""; if (h && h !== location.hostname.replace(/^www\./, "")) ref = h.slice(0, 100); } catch (e) {}

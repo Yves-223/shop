@@ -298,3 +298,38 @@ try { const f = new URLSearchParams(location.search).get("farbe"); if (f) { cons
     location.href = `mailto:${OP.mail}?subject=${encodeURIComponent("Wunsch-PC Anfrage – " + d.get("budget"))}&body=${encodeURIComponent(body)}`;
   });
 })();
+
+/* ---------- Bewegung & Feedback ---------- */
+(function () {
+  const root = document.documentElement; root.classList.add("js");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  // Scroll-Reveal: Abschnitte blenden einmal von unten ein
+  const sel = ".sec .head, .sec .h2, .pcgrid > *, .acc > *, .guides > *, .trust > div, .tiers > *, .steps li, .faq details, .local .cols > *, .related, .article h2, .checkbox, .ctabox, .wform";
+  const els = [...document.querySelectorAll(sel)];
+  if (!calm && "IntersectionObserver" in window) {
+    els.forEach(el => { const sib = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0; el.style.setProperty("--d", Math.min(sib, 5) * 0.07 + "s"); el.classList.add("rv"); });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(el => io.observe(el));
+  }
+  // Menü wird beim Scrollen kompakter, „Nach oben“-Button
+  const nav = document.querySelector("nav.top");
+  if (document.getElementById("buybar")) document.body.classList.add("has-buybar");
+  const tt = document.createElement("button"); tt.id = "toTop"; tt.type = "button"; tt.setAttribute("aria-label", "Nach oben"); tt.textContent = "↑";
+  tt.onclick = () => scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); document.body.appendChild(tt);
+  const onScroll = () => { const y = scrollY; if (nav) nav.classList.toggle("scrolled", y > 10); tt.classList.toggle("on", y > 900); };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  if (calm || !fine) return;
+  // Lichtkreis folgt der Maus im dunklen Startbereich
+  const hero = document.querySelector(".hero");
+  if (hero) {
+    hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); hero.style.setProperty("--mx", (e.clientX - r.left) + "px"); hero.style.setProperty("--my", (e.clientY - r.top) + "px"); hero.classList.add("lit"); });
+    hero.addEventListener("pointerleave", () => hero.classList.remove("lit"));
+  }
+  // PC-Karten neigen sich leicht zur Maus
+  document.querySelectorAll(".pc").forEach(c => {
+    c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-4px)`; });
+    c.addEventListener("pointerleave", () => { c.style.transform = ""; });
+  });
+})();

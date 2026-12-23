@@ -371,3 +371,26 @@ form.co .mode label:has(input:checked){border-color:var(--blue);box-shadow:inset
 .wform label{display:grid;gap:6px;font-weight:600;font-size:15px}
 .wform input,.wform select{font:inherit;font-weight:400;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--white,#fff);color:inherit}
 @media (max-width:700px){.steps.steps3{grid-template-columns:1fr}}
+
+/* ---------- Bewegung & Feedback (nur wenn erwünscht) ---------- */
+.hero{position:relative}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(520px circle at var(--mx,50%) var(--my,30%),rgba(41,151,255,.16),transparent 60%)}
+.hero.lit::before{opacity:1}
+.hero .wrap{position:relative}
+nav.top{transition:box-shadow .3s,background .3s}
+nav.top .wrap{transition:height .3s}
+nav.top.scrolled{box-shadow:0 6px 24px rgba(0,0,0,.06);background:rgba(255,255,255,.72)}
+@media(min-width:641px){nav.top.scrolled .wrap{height:54px}}
+.btn{transition:transform .15s ease,filter .2s ease,box-shadow .2s ease}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.pc,.item,.guide{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease;will-change:transform}
+@media(hover:hover){.pc:hover,.item:hover,.guide:hover{box-shadow:0 18px 40px rgba(0,0,0,.12)}.item:hover,.guide:hover{transform:translateY(-4px)}}
+#toTop{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:34;width:44px;height:44px;border-radius:22px;border:0;background:var(--ink);color:#fff;font-size:20px;line-height:44px;cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#toTop.on{opacity:.85;transform:none;pointer-events:auto}
+#toTop:hover{opacity:1}
+body.has-buybar #toTop{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+  .js .rv.in{opacity:1;transform:none}
+}

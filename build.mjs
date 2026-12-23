@@ -23,6 +23,7 @@ const pcUrl = p => `/gaming-pcs/${p.slug}/`, itemUrl = p => `/zubehoer/${p.slug}
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
 
 /* ---------- Bausteine ---------- */
+const clip = (t, n) => { t = String(t || ""); if (t.length <= n) return t; const c = t.slice(0, n - 1); return c.slice(0, c.lastIndexOf(" ")).replace(/[,;:–-]$/, "") + "…"; };
 function head({ title, desc, url, image = "/img/og-op.jpg", type = "website", extra = "", noindex = false }) {
   return `<!DOCTYPE html>
 <html lang="de">
@@ -30,13 +31,13 @@ function head({ title, desc, url, image = "/img/og-op.jpg", type = "website", ex
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
+<meta name="description" content="${esc(clip(desc, 158))}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${url}">`}
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="OP Systems">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
+<meta property="og:description" content="${esc(clip(desc, 158))}">
 <meta property="og:url" content="${SITE}${url}">
 <meta property="og:image" content="${SITE}${image}">
 <meta name="twitter:card" content="summary_large_image">
@@ -145,7 +146,7 @@ const Q = {
 
 /* ---------- Startseite ---------- */
 const slides = PCS.filter(p => p.status !== "weg").slice(0, 4);
-write("/", head({ title: "Gaming-PC kaufen bei Leipzig – gebraucht, refurbished & getestet | OP Systems",
+write("/", head({ title: "Gebrauchte Gaming-PCs bei Leipzig – geprüft | OP Systems",
   desc: "Gebrauchte Gaming-PCs, refurbished in Delitzsch bei Leipzig: einzeln geprüft, mit Rechnung und 12 Monaten Gewährleistung. Versand deutschlandweit für 14,90 € oder kostenlose Abholung.",
   url: "/", extra: ld(ORG) + ld({ "@context": "https://schema.org", "@type": "WebSite", name: "OP Systems", url: SITE + "/" }) + faqLd([Q.ship, Q.pay, Q.time, Q.used, Q.pla, Q.pick]) })
 + nav("home") + `<main>
@@ -156,7 +157,7 @@ write("/", head({ title: "Gaming-PC kaufen bei Leipzig – gebraucht, refurbishe
   <ul class="checks"><li>Versand in 1–3 Werktagen</li><li>Mit Rechnung</li><li>14 Tage Widerruf</li></ul>
   <div class="stage" id="stage" aria-label="Aktuelle Gaming-PCs">
     ${slides.map((p, i) => `<a class="slide${i ? "" : " on"}" href="${pcUrl(p)}" style="--g:${p.glow}"${i ? ' aria-hidden="true" tabindex="-1"' : ""}>
-      ${p.imgs.length ? `<img class="bl" src="/img/${p.imgs[0]}-600.jpg" alt="" aria-hidden="true">` + img(p.imgs[0], p.name, "(max-width: 1000px) 100vw, 980px", i > 0, "fg") : `<div class="glow"></div>${TOWER}<span class="ph">Foto folgt</span>`}
+      ${p.imgs.length ? `<img class="bl" src="/img/${p.imgs[0]}-600.jpg" alt="" aria-hidden="true">` + (i ? img(p.imgs[0], p.name, "(max-width: 1000px) 100vw, 980px", i > 0, "fg") : img(p.imgs[0], p.name, "(max-width: 1000px) 100vw, 980px", i > 0, "fg").replace("<img", '<img fetchpriority="high"')) : `<div class="glow"></div>${TOWER}<span class="ph">Foto folgt</span>`}
       <span class="cap"><b>${esc(p.name)}</b><span>${p.status === "da" ? eur0(p.price) : "Bald da"}</span></span></a>`).join("\n    ")}
   </div>
 </div></header>
@@ -257,8 +258,8 @@ for (const p of OP.pcs) {
       availability: p.status === "da" ? "https://schema.org/InStock" : "https://schema.org/SoldOut", seller: { "@type": "Organization", name: "OP Systems" },
       shippingDetails: shipping(OP.shipPC), hasMerchantReturnPolicy: returns } });
   const spec = [["Prozessor", p.cpu], ["Grafikkarte", p.gpu], ["Arbeitsspeicher", p.ram], ["SSD", p.ssd], ["Mainboard", p.board], ["Netzteil", p.psu], ["Gehäuse", p.caseTxt], ["System", p.sys], ["Extras", p.extras]].filter(r => r[1]);
-  write(url, head({ title: `Gaming-PC ${p.name} – ${p.status === "da" ? p.price + " €" : "bald verfügbar"} | OP Systems`,
-    desc: `Gebrauchter Gaming-PC (refurbished): ${p.chips ? p.chips.join(", ") : p.cpu + ", " + p.gpu}. Geprüft in Delitzsch bei Leipzig, mit Rechnung. ${p.status === "da" ? `Preis ${p.price} €, Versand 14,90 € oder Abholung.` : "Bald verfügbar."}`,
+  write(url, head({ title: `Gaming-PC ${p.chips ? p.chips[1] + " + " + p.chips[0] : p.name} – ${p.status === "da" ? p.price + " €" : "bald da"} | OP Systems`,
+    desc: `Refurbished Gaming-PC: ${p.chips ? p.chips.join(", ") : p.cpu + ", " + p.gpu}. Getestet, mit Rechnung. ${p.status === "da" ? `${p.price} €, Versand oder Abholung bei Leipzig.` : "Bald verfügbar."}`,
     url, image: p.imgs.length ? `/img/${p.imgs[0]}.jpg` : "/img/og-op.jpg", type: "product", extra: jl, noindex: p.status === "weg" })
   + nav("pcs") + `<main class="pdp"><div class="wrap">
   <nav class="crumbs" aria-label="Brotkrümel"><a href="/">Start</a><span>›</span><a href="/gaming-pcs/">Gaming-PCs</a><span>›</span><span aria-current="page">${esc(p.name)}</span></nav>
@@ -472,4 +473,26 @@ fs.writeFileSync("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>
 ${feed.map(feedItem).join("\n")}
 </channel>
 </rss>
+`);
+
+/* ---------- llms.txt für KI-Suchen (ChatGPT, Perplexity, Gemini) ---------- */
+fs.writeFileSync("llms.txt", `# OP Systems
+
+> Refurbished Gaming-PCs aus Delitzsch bei Leipzig (Sachsen). Jeder PC wird von Yves Gebert selbst gebaut, gereinigt und mit Stresstest geprüft. Verkauf mit Rechnung und 12 Monaten Gewährleistung, Versand deutschlandweit für ${OP.shipPC.toFixed(2).replace(".", ",")} € oder kostenlose Abholung in Delitzsch. Dazu 3D-gedrucktes Setup-Zubehör.
+
+## Gaming-PCs
+${PCS.filter(p => p.status === "da").map(p => `- [Gaming-PC ${p.name}](${SITE}${pcUrl(p)}): ${p.tier}, ${p.price} €. ${p.cpu}; ${p.gpu}; ${p.ram}; ${p.ssd}.`).join("\n")}
+- [Alle Gaming-PCs](${SITE}/gaming-pcs/)
+- [Wunsch-PC zusammenstellen lassen](${SITE}/wunsch-pc/): PC nach Budget und Spielen, unverbindliches Angebot
+
+## Zubehör
+${OP.items.map(p => `- [${p.seo}](${SITE}${itemUrl(p)}): ${p.price.toFixed(2).replace(".", ",")} €`).join("\n")}
+
+## Ratgeber
+${GUIDES.map(g => `- [${g.title}](${SITE}/ratgeber/${g.slug}/): ${g.desc}`).join("\n")}
+
+## Kontakt
+- E-Mail: ${OP.mail}
+- Standort: 04509 Delitzsch, Sachsen (bei Leipzig)
+- [Impressum, AGB, Widerruf, Datenschutz](${SITE}/rechtliches/)
 `);

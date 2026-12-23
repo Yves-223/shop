@@ -63,7 +63,7 @@ export default [
   {
     slug: "gaming-pc-leipzig",
     title: "Gaming-PC kaufen in Leipzig und Umgebung",
-    seo: "Gaming-PC kaufen in Leipzig – geprüft, Abholung möglich | OP Systems",
+    seo: "Gaming-PC kaufen in Leipzig – mit Abholung | OP Systems",
     desc: "Gaming-PC in Leipzig, Halle oder Delitzsch kaufen: refurbished, einzeln getestet, mit Rechnung. Abholung in Delitzsch kostenlos, sonst Versand deutschlandweit.",
     lead: "OP Systems sitzt in Delitzsch, rund 20 Minuten nördlich von Leipzig. Jeden PC baue und teste ich selbst. Aus Leipzig, Halle und der Umgebung kannst du deinen PC kostenlos abholen.",
     sections: [
@@ -102,7 +102,7 @@ export default [
   {
     slug: "grafikkarte-rx-580-oder-rtx-3060-ti",
     title: "RX 580, GTX 1660 oder RTX 3060 Ti: Welche Grafikkarte reicht?",
-    seo: "RX 580 vs. RTX 3060 Ti – welche Grafikkarte reicht zum Zocken? | OP Systems",
+    seo: "RX 580 oder RTX 3060 Ti – welche Grafikkarte reicht?",
     desc: "RX 580, GTX 1660 oder RTX 3060 Ti im Vergleich: Für welche Spiele reicht welche Grafikkarte, und wann lohnt sich der Aufpreis? Ehrlicher Überblick.",
     lead: "Die Grafikkarte entscheidet am meisten über Preis und Leistung eines Gaming-PCs. Drei beliebte Karten im Vergleich – ohne Fachchinesisch.",
     sections: [
@@ -121,7 +121,7 @@ export default [
   {
     slug: "pc-aufruesten-oder-neu-kaufen",
     title: "Alten PC aufrüsten oder neuen Gaming-PC kaufen?",
-    seo: "PC aufrüsten oder neuen Gaming-PC kaufen? Entscheidungshilfe | OP Systems",
+    seo: "PC aufrüsten oder neuen Gaming-PC kaufen? | OP Systems",
     desc: "Lohnt sich das Aufrüsten deines alten PCs oder ist ein neuer (gebrauchter) Gaming-PC günstiger? Entscheidungshilfe mit Beispielen vom PC-Bauer aus Delitzsch.",
     lead: "Ein neuer Gaming-PC ist nicht immer nötig. Manchmal reicht eine neue Grafikkarte. Manchmal ist Aufrüsten aber teurer als ein fertiger PC. So findest du es heraus.",
     sections: [

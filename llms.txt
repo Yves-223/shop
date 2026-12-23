@@ -1,0 +1,29 @@
+# OP Systems
+
+> Refurbished Gaming-PCs aus Delitzsch bei Leipzig (Sachsen). Jeder PC wird von Yves Gebert selbst gebaut, gereinigt und mit Stresstest geprüft. Verkauf mit Rechnung und 12 Monaten Gewährleistung, Versand deutschlandweit für 14,90 € oder kostenlose Abholung in Delitzsch. Dazu 3D-gedrucktes Setup-Zubehör.
+
+## Gaming-PCs
+- [Gaming-PC RTX 3060 Ti | Ryzen 7 3800X | 16 GB RGB](https://opsystems.eu/gaming-pcs/rtx-3060-ti-ryzen-7-3800x-weiss/): Mittelklasse, 849 €. AMD Ryzen 7 3800X, 8 Kerne / 16 Threads, AMD Wraith Prism RGB-Kühler; KFA2 GeForce RTX 3060 Ti 1-Click OC, 8 GB; 16 GB DDR4-3200 Corsair Vengeance RGB Pro (2×8 GB); 500 GB SSD Samsung 850 EVO.
+- [Gaming-PC RX 580 | Ryzen 5 3600 | 16 GB](https://opsystems.eu/gaming-pcs/rx-580-ryzen-5-3600/): Einsteiger, 399 €. AMD Ryzen 5 3600, 6 Kerne / 12 Threads, AMD Wraith Stealth Kühler; PowerColor Red Devil Radeon RX 580, 8 GB; 16 GB DDR4 (2×8 GB); 256 GB NVMe SSD WD SN730.
+- [Alle Gaming-PCs](https://opsystems.eu/gaming-pcs/)
+- [Wunsch-PC zusammenstellen lassen](https://opsystems.eu/wunsch-pc/): PC nach Budget und Spielen, unverbindliches Angebot
+
+## Zubehör
+- [PS5 Controller-Halterung im Kissen-Look](https://opsystems.eu/zubehoer/ps5-controller-halterung/): 14,90 €
+- [Xbox Controller-Halterung im Kissen-Look](https://opsystems.eu/zubehoer/xbox-controller-halterung/): 14,90 €
+- [AirPods Pro Ständer im Kissen-Look](https://opsystems.eu/zubehoer/airpods-staender/): 9,90 €
+
+## Ratgeber
+- [Gebrauchten Gaming-PC kaufen: Darauf musst du achten](https://opsystems.eu/ratgeber/gebrauchten-gaming-pc-kaufen/): Worauf du beim Kauf eines gebrauchten Gaming-PCs achten solltest: Grafikkarte, Netzteil, Temperaturen, Rechnung und Gewährleistung. Checkliste vom PC-Bauer aus Delitzsch.
+- [Gaming-PC unter 500 €: Was bekommst du dafür?](https://opsystems.eu/ratgeber/gaming-pc-unter-500-euro/): Welche Spiele laufen mit einem Gaming-PC unter 500 Euro? Welche Teile sind sinnvoll und wann lohnt sich ein gebrauchter PC? Ehrlicher Überblick aus Delitzsch bei Leipzig.
+- [Welcher Gaming-PC für Fortnite, Warzone & Co.?](https://opsystems.eu/ratgeber/gaming-pc-fuer-fortnite/): Welchen PC brauchst du für Fortnite, Valorant, CS2 oder Warzone? Welche Grafikkarte und welcher Prozessor passen, und wie viel musst du ausgeben? Überblick vom PC-Bauer.
+- [Gaming-PC kaufen in Leipzig und Umgebung](https://opsystems.eu/ratgeber/gaming-pc-leipzig/): Gaming-PC in Leipzig, Halle oder Delitzsch kaufen: refurbished, einzeln getestet, mit Rechnung. Abholung in Delitzsch kostenlos, sonst Versand deutschlandweit.
+- [Gaming-PC für Anfänger: Das brauchst du wirklich](https://opsystems.eu/ratgeber/gaming-pc-fuer-anfaenger/): Dein erster Gaming-PC: Welche Teile wichtig sind, was du dazu brauchst (Monitor, Maus, Tastatur) und wie viel Geld sinnvoll ist. Einfach erklärt vom PC-Bauer.
+- [RX 580, GTX 1660 oder RTX 3060 Ti: Welche Grafikkarte reicht?](https://opsystems.eu/ratgeber/grafikkarte-rx-580-oder-rtx-3060-ti/): RX 580, GTX 1660 oder RTX 3060 Ti im Vergleich: Für welche Spiele reicht welche Grafikkarte, und wann lohnt sich der Aufpreis? Ehrlicher Überblick.
+- [Alten PC aufrüsten oder neuen Gaming-PC kaufen?](https://opsystems.eu/ratgeber/pc-aufruesten-oder-neu-kaufen/): Lohnt sich das Aufrüsten deines alten PCs oder ist ein neuer (gebrauchter) Gaming-PC günstiger? Entscheidungshilfe mit Beispielen vom PC-Bauer aus Delitzsch.
+- [Gaming-PC als Geschenk: Darauf solltest du achten](https://opsystems.eu/ratgeber/gaming-pc-als-geschenk/): Du willst einen Gaming-PC verschenken, kennst dich aber nicht aus? So findest du den richtigen PC für Geburtstag oder Weihnachten – mit Rechnung und Widerrufsrecht.
+
+## Kontakt
+- E-Mail: opsystems.pc@gmail.com
+- Standort: 04509 Delitzsch, Sachsen (bei Leipzig)
+- [Impressum, AGB, Widerruf, Datenschutz](https://opsystems.eu/rechtliches/)

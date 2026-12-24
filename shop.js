@@ -2,6 +2,7 @@
    Die Daten kommen aus data.js, die Seiten aus build.mjs. */
 (() => {
 const OP = window.OP;
+try { if (window.top !== window.self) window.top.location = window.location.href; } catch (e) {}
 const $ = id => document.getElementById(id);
 const eur = n => n.toFixed(2).replace(".", ",") + "\u00a0€";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -36,17 +37,32 @@ track("aufruf");
 /* ---------- Warenkorb-Zustand ---------- */
 let cart = [], step = "cart", pickup = false;
 try { cart = JSON.parse(localStorage.getItem("op-cart") || "[]"); if (!Array.isArray(cart)) cart = []; } catch (e) { cart = []; }
-cart = cart.filter(c => c && (item(c.id) || (pc(c.id) && pc(c.id).status === "da")));
+/* Sicherheit: Namen, Preise und Bilder kommen IMMER aus data.js, nie aus dem gespeicherten Warenkorb.
+   So kann niemand im Browser den Preis ändern und dann weniger bezahlen. */
+const COLS = (OP.colors || []).map(c => c.n);
+function clean(list) {
+  return (Array.isArray(list) ? list : []).map(c => {
+    if (!c || typeof c.id !== "string") return null;
+    const P = pc(c.id);
+    if (P) return P.status === "da" ? { key: P.id, id: P.id, pc: true, name: "Gaming-PC", v: P.name, price: P.price, img: P.imgs[0] || "", glow: P.glow, q: 1 } : null;
+    const I = item(c.id); if (!I) return null;
+    const col = COLS.find(n => typeof c.v === "string" && c.v === "Farbe " + n) || OP.stockColor;
+    const q = Math.min(20, Math.max(1, Math.floor(Number(c.q)) || 1));
+    return { key: I.id + "|Farbe " + col, id: I.id, name: I.name, v: "Farbe " + col, price: I.price, img: I.imgs[0], q };
+  }).filter(Boolean).filter((c, i, a) => a.findIndex(x => x.key === c.key) === i);
+}
+cart = clean(cart);
 const save = () => { try { localStorage.setItem("op-cart", JSON.stringify(cart)); } catch (e) {} };
+save();
 
 let tt;
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 1900); }
 
 function addItem(id, color) {
   const p = item(id); if (!p) return;
-  const v = "Farbe " + (color || OP.stockColor);
+  const v = "Farbe " + (COLS.includes(color) ? color : OP.stockColor);
   const key = id + "|" + v, ex = cart.find(c => c.key === key);
-  ex ? ex.q++ : cart.push({ key, id, name: p.name, v, price: p.price, img: p.imgs[0], q: 1 });
+  ex ? (ex.q = Math.min(20, ex.q + 1)) : cart.push({ key, id, name: p.name, v, price: p.price, img: p.imgs[0], q: 1 });
   track("warenkorb", id);
   step = "cart"; save(); openCart();
 }
@@ -65,7 +81,7 @@ function ship() {
   return sub() >= OP.freeFrom ? 0 : OP.ship;
 }
 const shipLabel = () => pickup ? "Abholung" : (ship() ? eur(ship()) : "Kostenlos");
-const thumb = c => c.img ? `<img src="/img/${c.img}-600.jpg" alt="">` : `<span class="mini" style="color:${c.glow || "#2997ff"}">●</span>`;
+const thumb = c => c.img ? `<img src="/img/${c.img}-600.jpg" alt="">` : `<span class="mini" style="color:${/^#[0-9a-f]{3,8}$/i.test(c.glow || "") ? c.glow : "#2997ff"}">●</span>`;
 
 function render() {
   const n = cart.reduce((s, c) => s + c.q, 0);
@@ -119,6 +135,8 @@ function place() {
   if (!pickup) { if (!f.str) miss.push("Straße"); if (!/^\d{5}$/.test(f.plz)) miss.push("PLZ mit 5 Ziffern"); if (!f.ort) miss.push("Ort"); }
   if (pcCount() && !$("f-gw")?.checked) miss.push("Zustimmung zur Gewährleistung für gebrauchte Ware");
   if (miss.length) { $("coErr").textContent = "Es fehlt noch: " + miss.join(", ") + "."; return; }
+  const before = JSON.stringify(cart); cart = clean(cart); save();
+  if (JSON.stringify(cart) !== before) { render(); toast("Warenkorb wurde aktualisiert, bitte nochmal prüfen"); return; }
   const d = new Date(), no = `OP-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.floor(10000 + Math.random() * 90000)}`;
   const tot = sub() + ship();
   const txt = `Bestellung ${no}\n\n` + cart.map(c => `${c.q}x ${c.name}: ${c.v}, ${eur(c.price * c.q)}`).join("\n")
@@ -244,7 +262,7 @@ document.addEventListener("click", e => {
     $("emptyTier").hidden = shown > 0;
     if (!t.closest(".seg")) $("liste").scrollIntoView({ behavior: "smooth" });
   }
-  else if (d.inc) { cart[+d.inc].q++; save(); render(); }
+  else if (d.inc) { cart[+d.inc].q = Math.min(20, cart[+d.inc].q + 1); save(); render(); }
   else if (d.dec) { const i = +d.dec; cart[i].q--; if (cart[i].q < 1 || cart[i].pc) cart.splice(i, 1); save(); render(); }
   else if (t.id === "openCart") openCart();
   else if (t.id === "closeCart") close();
